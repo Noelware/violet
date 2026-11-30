@@ -35,7 +35,7 @@ gccimages["gcc-16"]="sha256:07280eb2e744f1b7a2d8d4a3894c089ea07266c109758afc388a
 gccimages["gcc-15"]="sha256:60a0af4b79226d7cb062cc18dcb56f91b4385aace8f6d514f114c3f1af363ef1"
 
 # renovate: ref=gcc:14.4-trixie
-gccimages["gcc-14"]="sha256:a6f425a380ee03e682df3b436fc9077c544fb0fea0a9cab943c3b8320db10765"
+gccimages["gcc-14"]="sha256:6afe6f6b109bb84ff37dd4dc3ceee69cb617a2a99083cafff96d1efd62fb0b6d"
 
 if ! command -v docker >/dev/null; then
     echo "~> missing \`docker\` command :: exiting"
