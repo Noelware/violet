@@ -331,9 +331,9 @@
 #endif
 
 #if VIOLET_HAS_ATTRIBUTE(shared_lock_function)
-#define VIOLET_SHARED_TRYLOCK_FUNCTION(...) __attribute__((shared_lock_function(__VA_ARGS__)))
+#define VIOLET_SHARED_LOCK_FUNCTION(...) __attribute__((shared_lock_function(__VA_ARGS__)))
 #else
-#define VIOLET_SHARED_TRYLOCK_FUNCTION(...)
+#define VIOLET_SHARED_LOCK_FUNCTION(...)
 #endif
 
 #if VIOLET_HAS_ATTRIBUTE(shared_trylock_function)

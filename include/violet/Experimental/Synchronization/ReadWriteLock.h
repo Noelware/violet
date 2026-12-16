@@ -27,23 +27,6 @@
 #include <violet/Experimental/Mutex.h>
 #include <violet/Experimental/Time/Duration.h>
 
-#if defined(VIOLET_FEATURE_ABSEIL) && VIOLET_FEATURE_ABSEIL
-#define VIOLET_SHARED_LOCK_FUNCTION(...) ABSL_SHARED_LOCK_FUNCTION(__VA_ARGS__)
-#define VIOLET_SHARED_TRYLOCK_FUNCTION(...) ABSL_SHARED_TRYLOCK_FUNCTION(__VA_ARGS__)
-#else
-#if VIOLET_HAS_ATTRIBUTE(shared_lock_function)
-#define VIOLET_SHARED_LOCK_FUNCTION(...) __attribute__((shared_lock_function(__VA_ARGS__)))
-#else
-#define VIOLET_SHARED_LOCK_FUNCTION(...)
-#endif
-
-#if VIOLET_HAS_ATTRIBUTE(shared_trylock_function)
-#define VIOLET_SHARED_TRYLOCK_FUNCTION(...) __attribute__((shared_trylock_function(__VA_ARGS__)))
-#else
-#define VIOLET_SHARED_TRYLOCK_FUNCTION(...)
-#endif
-#endif
-
 namespace violet::experimental::sync {
 
 template<typename T>
