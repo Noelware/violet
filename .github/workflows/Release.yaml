@@ -39,11 +39,6 @@ jobs:
               with:
                 files: ${{github.workspace}}/bazeldist.tgz
 
-            - run: ./distribution/meson
-            - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
-              with:
-                files: ${{github.workspace}}/mesondist.tgz
-
             - run: python3 ./tools/hotpatch-release.py
               env:
                 GITHUB_TOKEN: ${{github.token}}
