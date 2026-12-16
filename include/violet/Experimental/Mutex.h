@@ -324,25 +324,25 @@
 #define VIOLET_EXCLUSIVE_TRYLOCK_FUNCTION(...)
 #endif
 
-#if VIOLET_HAVE_ATTRIBUTE(locks_excluded)
+#if VIOLET_HAS_ATTRIBUTE(locks_excluded)
 #define VIOLET_LOCKS_EXCLUDED(...) __attribute__((locks_excluded(__VA_ARGS__)))
 #else
 #define VIOLET_LOCKS_EXCLUDED(...)
 #endif
 
-#if VIOLET_HAVE_ATTRIBUTE(shared_lock_function)
+#if VIOLET_HAS_ATTRIBUTE(shared_lock_function)
 #define VIOLET_SHARED_TRYLOCK_FUNCTION(...) __attribute__((shared_lock_function(__VA_ARGS__)))
 #else
 #define VIOLET_SHARED_TRYLOCK_FUNCTION(...)
 #endif
 
-#if VIOLET_HAVE_ATTRIBUTE(shared_trylock_function)
+#if VIOLET_HAS_ATTRIBUTE(shared_trylock_function)
 #define VIOLET_SHARED_TRYLOCK_FUNCTION(...) __attribute__((shared_trylock_function(__VA_ARGS__)))
 #else
 #define VIOLET_SHARED_TRYLOCK_FUNCTION(...)
 #endif
 
-#if VIOLET_HAVE_ATTRIBUTE(shared_locks_required)
+#if VIOLET_HAS_ATTRIBUTE(shared_locks_required)
 #define VIOLET_SHARED_LOCKS_REQUIRED(...) __attribute__((shared_locks_required(__VA_ARGS__)))
 #else
 #define VIOLET_SHARED_LOCKS_REQUIRED(...)
