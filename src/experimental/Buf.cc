@@ -95,7 +95,7 @@ auto Buf::TryIntoMut() && noexcept -> Optional<Bytes>
     this->n_data = nullptr;
     this->n_size = 0;
 
-    return VIOLET_MOVE(buf);
+    return buf;
 }
 
 void Bytes::Reserve(UInt additional)

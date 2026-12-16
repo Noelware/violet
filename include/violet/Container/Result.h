@@ -530,7 +530,7 @@ struct VIOLET_API NOELDOC_SINCE("26.03.05") result_type<Result<U, E>> final {
     using error_type = E;
 };
 
-#if VIOLET_REQUIRE_STL(202302L) || VIOLET_FEATURE(NOELDOC)
+#if (VIOLET_REQUIRE_STL(202302L) && VIOLET_FEATURE(BACKWARDS_STL_EXPECTED)) || VIOLET_FEATURE(NOELDOC)
 /// Specialization of [`result_type`] for [`std::expected`].
 template<typename U, typename E>
 struct VIOLET_API NOELDOC_SINCE("26.05.07") result_type<std::expected<U, E>> final {
