@@ -72,6 +72,8 @@
 #include <utility>
 #endif
 
+#include <functional>
+
 namespace violet::experimental {
 
 /// A pair of two values, `First` and `Second`, stored side by side.
