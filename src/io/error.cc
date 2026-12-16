@@ -77,7 +77,7 @@ auto Error::Kind() const noexcept -> ErrorKind
     return ErrorKind::__other;
 }
 
-auto Error::ToString() const noexcept -> String
+auto Error::ToString() const -> String
 {
     std::ostringstream os;
     os << "I/o error";

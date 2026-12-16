@@ -167,13 +167,13 @@ auto PlatformError::Kind() const noexcept -> ErrorKind
     return static_cast<ErrorKind>(kInvalidErrorCode);
 }
 
-auto PlatformError::ToString() const noexcept -> String
+auto PlatformError::ToString() const -> String
 {
     Array<char, 256> buf;
 #if (defined(__GLIBC__) || (defined(__ANDROID__) && __ANDROID_API__ >= 23)) && defined(_GNU_SOURCE)
-    return {::strerror_r(errno, buf.data(), buf.size())};
+    return {::strerror_r(this->n_value, buf.data(), buf.size())};
 #else
-    if (::strerror_r(errno, buf.data(), buf.size()) != 0) {
+    if (::strerror_r(this->n_value, buf.data(), buf.size()) != 0) {
         return "unknown error";
     }
 

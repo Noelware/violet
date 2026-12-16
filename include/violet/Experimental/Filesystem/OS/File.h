@@ -218,7 +218,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("current") OSFile final: public fs:
     /// Returns whether this file currently holds a lock.
     ///
     /// @return `true` if a lock is held, or an error if the platform could not be asked
-    auto Locked() const noexcept -> io::experimental::Result<bool>;
+    auto Locked() const -> io::experimental::Result<bool>;
 
     /// Takes an exclusive lock and returns a guard that releases it when destroyed.
     ///

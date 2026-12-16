@@ -52,13 +52,13 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") AttributeValue final
     using OneOf::OneOf;
 
     template<std::convertible_to<Str> T>
-    VIOLET_IMPLICIT AttributeValue(T&& value) noexcept
+    VIOLET_IMPLICIT AttributeValue(T&& value)
         : OneOf(OneOf::New<String>(VIOLET_FWD(T, value)))
     {
     }
 
     template<stringify_internal::has_to_string_member T>
-    VIOLET_IMPLICIT AttributeValue(T value) noexcept
+    VIOLET_IMPLICIT AttributeValue(T value)
         : OneOf(OneOf::New<String>(value.ToString()))
     {
     }
@@ -98,7 +98,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Record final {
     template<typename C>
         requires std::derived_from<std::remove_cvref_t<C>, Clock>
     static auto Now(
-        LogLevel level, Str message, C& clock, SourceLocation loc = std::source_location::current()) noexcept -> Record
+        LogLevel level, Str message, C& clock, SourceLocation loc = std::source_location::current()) -> Record
     {
         return Record{.Timestamp = clock.WallNow(),
             .Level = level,
@@ -113,7 +113,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Record final {
     /// @param level   severity of this record
     /// @param message primary log message
     /// @param loc     source location where this log record was emitted
-    static auto Now(LogLevel level, Str message, SourceLocation loc = std::source_location::current()) noexcept
+    static auto Now(LogLevel level, Str message, SourceLocation loc = std::source_location::current())
         -> Record
     {
         return Record::Now(level, message, Clock::System(), loc);

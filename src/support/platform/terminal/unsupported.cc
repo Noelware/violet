@@ -30,7 +30,7 @@ auto violet::terminal::IsTTY(StreamSource) noexcept -> bool
     return false;
 }
 
-auto violet::terminal::QueryWindowInfo(StreamSource) noexcept -> io::Result<Window>
+auto violet::terminal::QueryWindowInfo(StreamSource) -> io::Result<Window>
 {
     return Err(VIOLET_IO_ERROR(Unsupported, String, "unsupported operation"));
 }

@@ -132,12 +132,12 @@ struct VIOLET_API NOELDOC_SINCE("26.02.01") RGB final {
     /// The returned sequence uses SGR parameter 38 (foreground) or 48
     /// (background) with the 24-bit color mode (`;2;r;g;b`), depending on
     /// the value of [`RGB::Foreground`].
-    [[nodiscard]] auto Paint() const noexcept -> String;
+    [[nodiscard]] auto Paint() const -> String;
 
     /// Returns a human-readable string representation of this color in the
     /// format `rgb(R, G, B)`.
-    [[nodiscard]] auto ToString() const noexcept -> String;
-    friend auto operator<<(std::ostream& os, const RGB& self) noexcept -> std::ostream&
+    [[nodiscard]] auto ToString() const -> String;
+    friend auto operator<<(std::ostream& os, const RGB& self) -> std::ostream&
     {
         return os << self.ToString();
     }
@@ -241,9 +241,9 @@ struct VIOLET_API NOELDOC_SINCE("26.02.01") Style final {
         return *this;
     }
 
-    [[nodiscard]] auto Paint() const noexcept -> String;
-    [[nodiscard]] auto ToString() const noexcept -> String;
-    friend auto operator<<(std::ostream& os, const Style& self) noexcept -> std::ostream&
+    [[nodiscard]] auto Paint() const -> String;
+    [[nodiscard]] auto ToString() const -> String;
+    friend auto operator<<(std::ostream& os, const Style& self) -> std::ostream&
     {
         return os << self.ToString();
     }
@@ -280,17 +280,17 @@ struct VIOLET_API NOELDOC_SINCE("26.02.01") Styled final {
     {
     }
 
-    [[nodiscard]] auto Paint() const noexcept -> String
+    [[nodiscard]] auto Paint() const -> String
     {
         return std::format("{}{}\x1b[0m", this->Style.Paint(), this->Target);
     }
 
-    [[nodiscard]] auto ToString() const noexcept -> String
+    [[nodiscard]] auto ToString() const -> String
     {
         return std::format("Styled(Target={}, {})", this->Target, this->Style);
     }
 
-    friend auto operator<<(std::ostream& os, const Styled& self) noexcept -> std::ostream&
+    friend auto operator<<(std::ostream& os, const Styled& self) -> std::ostream&
     {
         return os << self.ToString();
     }
@@ -319,7 +319,7 @@ VIOLET_API NOELDOC_SINCE("26.02.01") auto IsTTY(StreamSource source = StreamSour
 
 /// Queries information about the terminal window.
 /// @param source the stream source to check, by default, standard output.
-VIOLET_API NOELDOC_SINCE("26.02.01") auto QueryWindowInfo(StreamSource source = StreamSource::Stdout) noexcept
+VIOLET_API NOELDOC_SINCE("26.02.01") auto QueryWindowInfo(StreamSource source = StreamSource::Stdout)
     -> io::Result<Window>;
 
 /// Queries information about color displays for terminals.

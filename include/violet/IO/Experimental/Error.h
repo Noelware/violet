@@ -133,8 +133,8 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") PlatformError final {
         return this->n_value;
     }
 
-    [[nodiscard]] auto ToString() const noexcept -> String;
-    friend auto operator<<(std::ostream& os, const PlatformError& self) noexcept -> std::ostream&
+    [[nodiscard]] auto ToString() const -> String;
+    friend auto operator<<(std::ostream& os, const PlatformError& self) -> std::ostream&
     {
         return os << self.ToString();
     }

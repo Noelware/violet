@@ -45,7 +45,7 @@ constexpr UInt kBufferSize = 65535; // 64KiB per read
 namespace {
 
 struct IoUringPipeReader final: public PipeReader {
-    VIOLET_IMPLICIT IoUringPipeReader() noexcept
+    VIOLET_IMPLICIT IoUringPipeReader()
     {
         this->n_buf.reserve(kBufferSize);
     }
@@ -72,7 +72,7 @@ struct IoUringPipeReader final: public PipeReader {
         return {};
     }
 
-    [[nodiscard]] auto CaptureAll() const noexcept -> violet::io::Result<Vec<UInt8>> override
+    [[nodiscard]] auto CaptureAll() const -> violet::io::Result<Vec<UInt8>> override
     {
         if (this->n_pipeFD < 0 || !this->n_ringOk) {
             return Err(VIOLET_IO_ERROR(
@@ -129,7 +129,7 @@ private:
 
 } // namespace
 
-auto violet::subprocess::GetPipeReader() noexcept -> UniquePtr<PipeReader>
+auto violet::subprocess::GetPipeReader() -> UniquePtr<PipeReader>
 {
     return std::make_unique<IoUringPipeReader>();
 }

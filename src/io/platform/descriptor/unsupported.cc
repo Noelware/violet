@@ -28,7 +28,7 @@ struct FileDescriptor::Impl final { };
 
 FileDescriptor::~FileDescriptor() = default;
 
-auto FileDescriptor::ToString() const noexcept -> String
+auto FileDescriptor::ToString() const -> String
 {
     return "«invalid file descriptor: unsupported system»";
 }

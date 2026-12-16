@@ -82,13 +82,13 @@ void Thread::CancelAndJoin()
     this->Join();
 }
 
-auto Thread::Builder::WithName(Str name) & noexcept -> Builder&
+auto Thread::Builder::WithName(Str name) & -> Builder&
 {
     this->n_name = String(name);
     return *this;
 }
 
-auto Thread::Builder::WithName(Str name) && noexcept -> Builder&&
+auto Thread::Builder::WithName(Str name) && -> Builder&&
 {
     this->n_name = String(name);
     return VIOLET_MOVE(*this);

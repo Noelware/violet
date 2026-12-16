@@ -65,7 +65,7 @@ auto FileDescriptor::Get() const noexcept -> Int32
     return this->n_fd;
 }
 
-auto FileDescriptor::ToString() const noexcept -> String
+auto FileDescriptor::ToString() const -> String
 {
     return std::format("fd({})", this->Get());
 }
@@ -96,7 +96,7 @@ auto FileDescriptor::Read(Span<UInt8> buf) const noexcept -> io::Result<UInt>
     return bytes;
 }
 
-auto FileDescriptor::Write(Span<const UInt8> buf) const noexcept -> Result<UInt>
+auto FileDescriptor::Write(Span<const UInt8> buf) const -> Result<UInt>
 {
     if (!this->Valid()) {
         return Err(VIOLET_IO_ERROR(InvalidInput, String, "operation on an invalid file descriptor"));

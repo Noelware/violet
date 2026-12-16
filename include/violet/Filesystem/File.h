@@ -224,7 +224,7 @@ struct VIOLET_API NOELDOC_SINCE("26.02") File final {
     [[nodiscard]] VIOLET_API auto Descriptor() const noexcept -> io::FileDescriptor::value_type;
 
     /// Returns a textual representation of this file object.
-    [[nodiscard]] VIOLET_API auto ToString() const noexcept -> String;
+    [[nodiscard]] VIOLET_API auto ToString() const -> String;
 
     /// Closes the file and the file will be invalidated.
     VIOLET_API auto Close() noexcept -> io::Result<void>;
@@ -238,19 +238,19 @@ struct VIOLET_API NOELDOC_SINCE("26.02") File final {
 
     /// Writes from this file and returns the amount of bytes written.
     /// @param buf buffer to read from.
-    [[nodiscard]] VIOLET_API auto Write(Span<const UInt8> buf) const noexcept -> io::Result<UInt>;
+    [[nodiscard]] VIOLET_API auto Write(Span<const UInt8> buf) const -> io::Result<UInt>;
 
     /// Flushes buffered writes to the underlying filesystem.
     [[nodiscard]] VIOLET_API auto Flush() const noexcept -> io::Result<void>;
 
     /// Locks the file exclusively. Blocks until the lock is acquired.
-    [[nodiscard]] VIOLET_API auto Lock() const noexcept -> io::Result<void>;
+    [[nodiscard]] VIOLET_API auto Lock() const -> io::Result<void>;
 
     /// Acquires a shared (read) lock on the file. Blocks until acquired.
-    [[nodiscard]] VIOLET_API auto SharedLock() const noexcept -> io::Result<void>;
+    [[nodiscard]] VIOLET_API auto SharedLock() const -> io::Result<void>;
 
     /// Unlocks the file.
-    [[nodiscard]] VIOLET_API auto Unlock() const noexcept -> io::Result<void>;
+    [[nodiscard]] VIOLET_API auto Unlock() const -> io::Result<void>;
 
     /// Checks whether if the file is currently locked by another process or thread.
     ///
@@ -272,10 +272,10 @@ struct VIOLET_API NOELDOC_SINCE("26.02") File final {
     [[nodiscard]] VIOLET_API auto Locked() const noexcept -> io::Result<bool>;
 
     /// Returns an RAII-scoped exclusive lock.
-    [[nodiscard]] VIOLET_API auto MkScopedLock() const noexcept -> io::Result<ScopeLock>;
+    [[nodiscard]] VIOLET_API auto MkScopedLock() const -> io::Result<ScopeLock>;
 
     /// Returns an RAII-scoped shared lock.
-    [[nodiscard]] VIOLET_API auto MkSharedScopedLock() const noexcept -> io::Result<ScopeLock>;
+    [[nodiscard]] VIOLET_API auto MkSharedScopedLock() const -> io::Result<ScopeLock>;
 
     /// Retrieves metadata about the file.
     [[nodiscard]] VIOLET_API auto Metadata() const noexcept -> io::Result<struct Metadata>;
@@ -283,21 +283,21 @@ struct VIOLET_API NOELDOC_SINCE("26.02") File final {
     /// Returns a clone of this file, sharing the same descriptor.
     /// @param shareFlags whether if the cloned file should share the same flags
     /// as this file.
-    [[nodiscard]] VIOLET_API auto Clone(bool shareFlags = false) const noexcept -> io::Result<File>;
+    [[nodiscard]] VIOLET_API auto Clone(bool shareFlags = false) const -> io::Result<File>;
 
     /// Returns an iterator that lists through this file's extended attributes.
-    [[nodiscard]] VIOLET_API auto Attributes() const noexcept -> io::Result<xattr::Iter>;
+    [[nodiscard]] VIOLET_API auto Attributes() const -> io::Result<xattr::Iter>;
 
     /// Returns an extended attribute by `key`.
     /// @param key the attribute to fetch
-    [[nodiscard]] VIOLET_API auto GetAttribute(Str key) const noexcept -> io::Result<Optional<Vec<UInt8>>>;
+    [[nodiscard]] VIOLET_API auto GetAttribute(Str key) const -> io::Result<Optional<Vec<UInt8>>>;
 
     /// Sets an extended attribute by `key` with the given `value`.
-    [[nodiscard]] VIOLET_API auto SetAttribute(Str key, Span<const UInt8> value) const noexcept -> io::Result<void>;
+    [[nodiscard]] VIOLET_API auto SetAttribute(Str key, Span<const UInt8> value) const -> io::Result<void>;
 
     /// Removes an extended attribute.
     /// @param key the attribute to remove
-    [[nodiscard]] VIOLET_API auto RemoveAttribute(Str key) const noexcept -> io::Result<void>;
+    [[nodiscard]] VIOLET_API auto RemoveAttribute(Str key) const -> io::Result<void>;
 
     VIOLET_EXPLICIT operator bool() const noexcept;
     VIOLET_EXPLICIT operator io::FileDescriptor::value_type() const noexcept;

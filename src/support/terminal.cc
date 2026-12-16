@@ -32,12 +32,12 @@ using violet::terminal::ColorChoice;
 using violet::terminal::RGB;
 using violet::terminal::Style;
 
-auto RGB::Paint() const noexcept -> String
+auto RGB::Paint() const -> String
 {
     return std::format("\x1b[{};2;{};{};{}m", this->Foreground ? 38 : 48, this->Red, this->Green, this->Blue);
 }
 
-auto RGB::ToString() const noexcept -> String
+auto RGB::ToString() const -> String
 {
     return std::format(
         "RGB(Red={}, Green={}, Blue={}, Foreground={})", this->Red, this->Green, this->Blue, this->Foreground);
@@ -81,7 +81,7 @@ auto Style::createStream() const noexcept -> std::ostringstream
     return os;
 }
 
-auto Style::Paint() const noexcept -> String
+auto Style::Paint() const -> String
 {
     auto os = this->createStream();
 
@@ -108,7 +108,7 @@ auto Style::Paint() const noexcept -> String
     return os.str();
 }
 
-auto Style::ToString() const noexcept -> String
+auto Style::ToString() const -> String
 {
     std::ostringstream os("Style(");
 

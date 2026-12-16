@@ -44,7 +44,7 @@ auto violet::terminal::IsTTY(StreamSource src) noexcept -> bool
     VIOLET_UNREACHABLE();
 }
 
-auto violet::terminal::QueryWindowInfo(StreamSource src) noexcept -> io::Result<Window>
+auto violet::terminal::QueryWindowInfo(StreamSource src) -> io::Result<Window>
 {
     struct winsize win{};
     int fd = -1;

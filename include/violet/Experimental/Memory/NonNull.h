@@ -210,12 +210,12 @@ struct NOELDOC_EXPERIMENTAL_SINCE("26.11") NonNull final {
         return *this->Get();
     }
 
-    [[nodiscard]] constexpr auto ToString() const noexcept -> String
+    [[nodiscard]] constexpr auto ToString() const -> String
     {
         return std::format("{:p}", static_cast<const void*>(this->Get()));
     }
 
-    friend auto operator<<(std::ostream& os, const NonNull& self) noexcept -> std::ostream&
+    friend auto operator<<(std::ostream& os, const NonNull& self) -> std::ostream&
     {
         return os << self.ToString();
     }

@@ -41,7 +41,7 @@ struct ParentAndName final {
     String Name;
 
     [[nodiscard]]
-    auto AsPath() const noexcept -> Path
+    auto AsPath() const -> Path
     {
         return this->Name;
     }

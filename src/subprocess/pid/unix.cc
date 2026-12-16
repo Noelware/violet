@@ -39,7 +39,7 @@ auto PID::Parent() noexcept -> Optional<PID>
     return ::getppid();
 }
 
-auto PID::ToString() const noexcept -> String
+auto PID::ToString() const -> String
 {
     return std::format("PID({})", this->n_value);
 }

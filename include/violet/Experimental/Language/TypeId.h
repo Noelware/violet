@@ -84,12 +84,12 @@ struct VIOLET_API TypeId final {
         return reinterpret_cast<size_t>(this->n_id);
     }
 
-    [[nodiscard]] auto ToString() const noexcept -> std::string
+    [[nodiscard]] auto ToString() const -> std::string
     {
         return std::format("TypeId(0x{:x})", this->HashCode());
     }
 
-    friend auto operator<<(std::ostream& os, const TypeId& self) noexcept -> std::ostream&
+    friend auto operator<<(std::ostream& os, const TypeId& self) -> std::ostream&
     {
         return os << self.ToString();
     }

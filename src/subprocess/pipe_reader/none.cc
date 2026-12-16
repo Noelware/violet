@@ -21,7 +21,7 @@
 
 #include <violet/Subprocess/PipeReader.h>
 
-auto violet::subprocess::GetPipeReader() noexcept -> UniquePtr<PipeReader>
+auto violet::subprocess::GetPipeReader() -> UniquePtr<PipeReader>
 {
     return nullptr;
 }

@@ -212,7 +212,7 @@ private:
         return this->n_nextId.fetch_add(1, std::memory_order_relaxed);
     }
 
-    auto addListener(func_t fun, bool once = false) noexcept -> Int64
+    auto addListener(func_t fun, bool once = false) -> Int64
     {
         std::lock_guard lock(this->n_mu);
 
@@ -222,7 +222,7 @@ private:
         return id;
     }
 
-    auto getSnapshot() const noexcept -> Vec<entry>
+    auto getSnapshot() const -> Vec<entry>
     {
         std::lock_guard lock(this->n_mu);
         return this->n_listeners;

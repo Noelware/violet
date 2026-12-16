@@ -78,6 +78,6 @@ struct VIOLET_API NOELDOC_SINCE("26.07") PipeReader {
 };
 
 /// Returns the [`PipeReader`] implementation to use.
-VIOLET_API auto GetPipeReader() noexcept -> UniquePtr<PipeReader>;
+VIOLET_API auto GetPipeReader() -> UniquePtr<PipeReader>;
 
 } // namespace violet::subprocess

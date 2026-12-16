@@ -127,7 +127,7 @@ auto File::Descriptor() const noexcept -> io::FileDescriptor::value_type
     return this->n_fd.Get();
 }
 
-auto File::ToString() const noexcept -> String
+auto File::ToString() const -> String
 {
     return std::format("File({})", this->n_fd.ToString());
 }
@@ -156,7 +156,7 @@ auto File::Read(Span<UInt8> buf) const noexcept -> io::Result<UInt>
     return this->n_fd.Read(buf);
 }
 
-auto File::Write(Span<const UInt8> buf) const noexcept -> io::Result<UInt>
+auto File::Write(Span<const UInt8> buf) const -> io::Result<UInt>
 {
     return this->n_fd.Write(buf);
 }
@@ -166,7 +166,7 @@ auto File::Flush() const noexcept -> io::Result<void>
     return this->n_fd.Flush();
 }
 
-auto File::MkScopedLock() const noexcept -> io::Result<ScopeLock>
+auto File::MkScopedLock() const -> io::Result<ScopeLock>
 {
     auto result = this->Lock();
     if (result) {
@@ -179,7 +179,7 @@ auto File::MkScopedLock() const noexcept -> io::Result<ScopeLock>
     return Err(result.Error());
 }
 
-auto File::MkSharedScopedLock() const noexcept -> io::Result<ScopeLock>
+auto File::MkSharedScopedLock() const -> io::Result<ScopeLock>
 {
     auto result = this->SharedLock();
     if (result) {
@@ -197,7 +197,7 @@ auto File::Metadata() const noexcept -> io::Result<struct Metadata>
     return Metadata::For(this->n_fd.Get());
 }
 
-auto File::Clone(bool shareFlags) const noexcept -> io::Result<File>
+auto File::Clone(bool shareFlags) const -> io::Result<File>
 {
     if (!this->Valid()) {
         return Err(
@@ -217,22 +217,22 @@ auto File::Clone(bool shareFlags) const noexcept -> io::Result<File>
     return File(newFD);
 }
 
-auto File::Attributes() const noexcept -> io::Result<xattr::Iter>
+auto File::Attributes() const -> io::Result<xattr::Iter>
 {
     return xattr::List(this->n_fd.Get());
 }
 
-auto File::GetAttribute(Str key) const noexcept -> io::Result<Optional<Vec<UInt8>>>
+auto File::GetAttribute(Str key) const -> io::Result<Optional<Vec<UInt8>>>
 {
     return xattr::Get(this->n_fd.Get(), key);
 }
 
-auto File::SetAttribute(Str key, Span<const UInt8> value) const noexcept -> io::Result<void>
+auto File::SetAttribute(Str key, Span<const UInt8> value) const -> io::Result<void>
 {
     return xattr::Set(this->n_fd.Get(), key, value);
 }
 
-auto File::RemoveAttribute(Str key) const noexcept -> io::Result<void>
+auto File::RemoveAttribute(Str key) const -> io::Result<void>
 {
     return xattr::Remove(this->n_fd.Get(), key);
 }

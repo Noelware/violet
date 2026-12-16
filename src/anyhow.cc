@@ -191,7 +191,7 @@ void eprintlnColoured(
 
 constexpr auto kRedBold = Style::RGB<91, 0, 0>().Bold();
 
-void Error::Print() const noexcept
+void Error::Print() const
 {
     auto colors = violet::terminal::ColoursEnabled(terminal::StreamSource::Stderr);
     auto window = violet::terminal::QueryWindowInfo().UnwrapOr<terminal::Window>({.Columns = 80, .Rows = 0});

@@ -258,7 +258,7 @@ TEST_F(DescriptorPipe, ResetClosesThePreviousHandle)
     EXPECT_FALSE(this->Reader.Valid());
     EXPECT_FALSE(isStillOpen(raw));
 
-    const auto adopted = this->Writer.IntoRawFd();
+    const auto adopted = VIOLET_MOVE(this->Writer).IntoRawFd();
     this->Reader.Reset(adopted);
     EXPECT_EQ(this->Reader.Get(), adopted);
     EXPECT_TRUE(isStillOpen(adopted));
@@ -266,7 +266,7 @@ TEST_F(DescriptorPipe, ResetClosesThePreviousHandle)
 
 TEST_F(DescriptorPipe, IntoRawFdRelinquishesWithoutClosing)
 {
-    const auto raw = this->Reader.IntoRawFd();
+    const auto raw = VIOLET_MOVE(this->Reader).IntoRawFd();
 
     EXPECT_FALSE(this->Reader.Valid());
     EXPECT_EQ(this->Reader.Get(), kInvalidRawFd);
@@ -290,7 +290,7 @@ TEST_F(DescriptorPipe, CloseReportsSuccessAndIsIdempotent)
 
 TEST_F(DescriptorPipe, DestructorClosesTheHandle)
 {
-    const auto raw = this->Writer.IntoRawFd();
+    const auto raw = VIOLET_MOVE(this->Writer).IntoRawFd();
     {
         auto owned = Descriptor::FromRaw(raw);
         EXPECT_TRUE(owned.Valid());

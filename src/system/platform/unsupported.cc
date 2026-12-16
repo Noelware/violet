@@ -21,7 +21,7 @@
 
 #include <violet/System.h>
 
-auto violet::sys::WorkingDirectory() noexcept -> io::Result<filesystem::Path>
+auto violet::sys::WorkingDirectory() -> io::Result<filesystem::Path>
 {
     return Err(VIOLET_IO_ERROR(Unsupported, String, "unsupported operation"));
 }

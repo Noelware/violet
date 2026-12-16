@@ -52,7 +52,7 @@ auto OSFile::SyncData() -> Result<void>
     return this->Sync();
 }
 
-auto OSFile::Locked() const noexcept -> Result<bool>
+auto OSFile::Locked() const -> Result<bool>
 {
     return Err(VIOLET_IO_ERROR(Unsupported, "macOS can't report `flock` state"));
 }

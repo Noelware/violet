@@ -68,7 +68,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") OpenTelemetry final: publi
     /// name.
     ///
     /// @param tag the instrumentation-scope name passed to `LoggerProvider::GetLogger`
-    VIOLET_IMPLICIT OpenTelemetry(Str tag, Options options = {}) noexcept;
+    VIOLET_IMPLICIT OpenTelemetry(Str tag, Options options = {});
 
     /// Constructs a new OpenTelemetry log sink from an existing logger instance.
     ///
@@ -76,7 +76,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") OpenTelemetry final: publi
     /// remain valid for the lifetime of this sink.
     ///
     /// @param otel a shared pointer to a configured `opentelemetry::logs::Logger`
-    VIOLET_IMPLICIT OpenTelemetry(SharedPtr<opentelemetry::logs::Logger> otel, Options options = {}) noexcept;
+    VIOLET_IMPLICIT OpenTelemetry(SharedPtr<opentelemetry::logs::Logger> otel, Options options = {});
 
     NOELDOC_SEE("violet::experimental::log::AsyncSink::Enqueue(const violet::experimental::log::Record&)")
     void Enqueue(const Record& record) override;

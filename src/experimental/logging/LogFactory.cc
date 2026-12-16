@@ -32,7 +32,7 @@ namespace violet::experimental::log {
 static ptr::Unique<LogFactory> instance = nullptr; // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
 const static Logger dummy("dummy logger", LogLevel::Off);
 
-auto LogFactory::Get(Str name) noexcept -> Logger
+auto LogFactory::Get(Str name) -> Logger
 {
     if (instance == nullptr || instance->n_level == LogLevel::Off) {
         return dummy;

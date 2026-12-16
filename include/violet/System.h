@@ -51,7 +51,7 @@ VIOLET_API NOELDOC_SINCE("26.02") void SetEnv(Unsafe, Str key, Str value, bool r
 VIOLET_API NOELDOC_SINCE("26.02") void RemoveEnv(Unsafe, Str key);
 
 /// Returns the path of the working directory.
-VIOLET_API NOELDOC_SINCE("26.02") auto WorkingDirectory() noexcept -> io::Result<filesystem::Path>;
+VIOLET_API NOELDOC_SINCE("26.02") auto WorkingDirectory() -> io::Result<filesystem::Path>;
 
 /// Sets the working directory to `path`.
 VIOLET_API NOELDOC_SINCE("26.02") auto SetWorkingDir(filesystem::PathRef path) -> io::Result<void>;

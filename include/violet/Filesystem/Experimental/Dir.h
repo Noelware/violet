@@ -37,7 +37,7 @@ struct WalkDirs;
 struct Dirs;
 } // namespace violet::filesystem
 
-namespace violet::fs::experimental {
+namespace violet::filesystem::experimental {
 
 /// A handle to a open directory.
 ///
@@ -167,4 +167,4 @@ private:
     io::FileDescriptor n_fd;
 };
 
-} // namespace violet::fs::experimental
+} // namespace violet::filesystem::experimental

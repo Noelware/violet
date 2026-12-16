@@ -7,6 +7,8 @@ availableAt:
 ---
 
 ### unreleased
+- **Breaking**: Removed `noexcept` on functions that allocate memory or don't make sense to be `noexcept`. ([`@auguwu`])
+
 #### Noelware.Violet
 - **breaking**: Rework **Result\<T, E\>** ([`@auguwu`])
     - One template now covers object types, `void`, and lvalue references; the separate <code>Result\<void, E\></code> specialization is gone, so <code>Result\<void, E\></code> gains `Map`, `MapErr`, `AndThen`, `OrElse`, `Unwrap`, `Expect`, `operator==`, and the rest. Its callbacks take no arguments

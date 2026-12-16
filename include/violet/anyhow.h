@@ -98,7 +98,7 @@ struct VIOLET_API NOELDOC_SINCE("26.03.04") Error final {
     /// ```
     template<typename T>
         requires(!std::same_as<std::decay_t<T>, Error>)
-    VIOLET_API auto Context(T object, std::source_location loc = std::source_location::current()) && noexcept -> Error
+    VIOLET_API auto Context(T object, std::source_location loc = std::source_location::current()) && -> Error
     {
         node_t* next = std::exchange(this->n_node, nullptr);
 
@@ -108,7 +108,7 @@ struct VIOLET_API NOELDOC_SINCE("26.03.04") Error final {
     }
 
     /// Print a human-readable representation of the error to the process' standard error.
-    VIOLET_API void Print() const noexcept;
+    VIOLET_API void Print() const;
 
     VIOLET_API [[nodiscard]] auto ToString() const -> violet::String;
     friend auto operator<<(std::ostream& os, const Error& self) -> std::ostream&
@@ -145,8 +145,7 @@ private:
         auto operator=(node_t&& other) noexcept -> node_t&;
 
         template<typename T>
-        static auto New(T object, violet::SourceLocation loc, node_t* next = nullptr) noexcept(
-            std::is_move_constructible_v<T>) -> node_t*
+        static auto New(T object, violet::SourceLocation loc, node_t* next = nullptr) -> node_t*
         {
             auto* node = new node_t();
             node->Location = loc;

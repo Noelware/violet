@@ -53,7 +53,7 @@ auto OSFile::SyncData() -> Result<void>
     return {};
 }
 
-auto OSFile::Locked() const noexcept -> Result<bool>
+auto OSFile::Locked() const -> Result<bool>
 {
     const auto path = std::format("/proc/self/fdinfo/{}", this->n_fd.Get());
     const auto fd = VIOLET_PERFORM(::open(path.c_str(), O_RDONLY | O_CLOEXEC));

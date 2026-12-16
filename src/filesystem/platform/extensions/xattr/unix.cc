@@ -35,7 +35,7 @@ using value_type = violet::io::FileDescriptor::value_type;
 
 using violet::filesystem::xattr::Iter;
 
-auto violet::filesystem::xattr::Get(value_type fd, Str key) noexcept -> io::Result<Optional<Vec<UInt8>>>
+auto violet::filesystem::xattr::Get(value_type fd, Str key) -> io::Result<Optional<Vec<UInt8>>>
 {
     ssize_t size = ::fgetxattr(fd, key.data(), nullptr, 0);
     if (size == -1) {
@@ -55,7 +55,7 @@ auto violet::filesystem::xattr::Get(value_type fd, Str key) noexcept -> io::Resu
     return Some<Vec<UInt8>>(buf);
 }
 
-auto violet::filesystem::xattr::Set(value_type fd, Str key, Span<const UInt8> value) noexcept -> io::Result<void>
+auto violet::filesystem::xattr::Set(value_type fd, Str key, Span<const UInt8> value) -> io::Result<void>
 {
     if (::fsetxattr(fd, key.data(), value.data(), value.size(), 0) < 0) {
         return Err(io::Error::OSError());
@@ -64,7 +64,7 @@ auto violet::filesystem::xattr::Set(value_type fd, Str key, Span<const UInt8> va
     return {};
 }
 
-auto violet::filesystem::xattr::Remove(value_type fd, Str key) noexcept -> io::Result<void>
+auto violet::filesystem::xattr::Remove(value_type fd, Str key) -> io::Result<void>
 {
     if (::fremovexattr(fd, key.data()) < 0) {
         return Err(io::Error::OSError());
@@ -122,7 +122,7 @@ auto Iter::Next() noexcept -> Optional<Item>
     return this->n_impl->Next();
 }
 
-auto violet::filesystem::xattr::List(value_type fd) noexcept -> io::Result<Iter>
+auto violet::filesystem::xattr::List(value_type fd) -> io::Result<Iter>
 {
     Int64 size = ::flistxattr(fd, nullptr, 0);
     if (size <= 0) {

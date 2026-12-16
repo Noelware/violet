@@ -2551,7 +2551,7 @@ public:
     /// Returns a string representation of the held value, or `«no value»` if this `Optional` is empty.
     /// @return the formatted value
     [[nodiscard]]
-    auto ToString() const noexcept -> String
+    auto ToString() const -> String
     {
         if (!this->HasValue()) {
             return "«no value»";

@@ -88,14 +88,14 @@ auto logLevelToOtelSeverity(LogLevel level) -> logs::Severity
 
 } // namespace
 
-OpenTelemetry::OpenTelemetry(Str tag, Options options) noexcept
+OpenTelemetry::OpenTelemetry(Str tag, Options options)
     : OpenTelemetry(logs::Provider::GetLoggerProvider()->GetLogger(
                         tag, options.Name, options.Version, options.SchemaUrl, ConvertAttributes(options.Attributes)),
           VIOLET_MOVE(options))
 {
 }
 
-OpenTelemetry::OpenTelemetry(SharedPtr<logs::Logger> logger, Options opts) noexcept
+OpenTelemetry::OpenTelemetry(SharedPtr<logs::Logger> logger, Options opts)
     : n_backend(VIOLET_MOVE(logger))
     , n_queue(
           [this](Vec<Record> batch) -> void {

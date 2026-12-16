@@ -32,7 +32,7 @@ using violet::String;
 using violet::filesystem::Mode;
 using violet::filesystem::Permissions;
 
-auto Mode::ToString() const noexcept -> String
+auto Mode::ToString() const -> String
 {
     char buf[11];
 
@@ -107,7 +107,7 @@ auto Permissions::Mode() const noexcept -> violet::filesystem::Mode
     return this->n_mode;
 }
 
-auto Permissions::ToString() const noexcept -> String
+auto Permissions::ToString() const -> String
 {
     return std::format("Permissions(readonly={}, mode=\"{}\")", this->Readonly(), this->Mode().ToString());
 }

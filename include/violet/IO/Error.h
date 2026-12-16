@@ -237,8 +237,8 @@ struct VIOLET_API NOELDOC_SINCE("26.02") PlatformError final {
     [[nodiscard]] auto Get() const noexcept -> error_type;
 #endif
 
-    [[nodiscard]] auto ToString() const noexcept -> String;
-    friend auto operator<<(std::ostream& os, const PlatformError& self) noexcept -> std::ostream&
+    [[nodiscard]] auto ToString() const -> String;
+    friend auto operator<<(std::ostream& os, const PlatformError& self) -> std::ostream&
     {
         return os << self.ToString();
     }
@@ -287,8 +287,8 @@ struct VIOLET_API NOELDOC_SINCE("26.02") Error final {
 
     [[nodiscard]] auto RawOSError() const noexcept -> violet::Optional<PlatformError::error_type>;
     [[nodiscard]] auto Kind() const noexcept -> ErrorKind;
-    [[nodiscard]] auto ToString() const noexcept -> String;
-    friend auto operator<<(std::ostream& os, const Error& self) noexcept -> std::ostream&
+    [[nodiscard]] auto ToString() const -> String;
+    friend auto operator<<(std::ostream& os, const Error& self) -> std::ostream&
     {
         return os << self.ToString();
     }

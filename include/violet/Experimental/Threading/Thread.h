@@ -69,7 +69,7 @@ struct NOELDOC_EXPERIMENTAL_SINCE("26.11") Runnable {
     template<typename F>
         requires((callable<F> || callable<F, const CancellationToken&>)
             && (callable_returns<F, void> || callable_returns<F, void, const CancellationToken&>))
-    static auto From(F&& fun) noexcept -> ptr::Unique<Runnable>
+    static auto From(F&& fun) -> ptr::Unique<Runnable>
     {
         struct FnRunnable final: Runnable {
             std::decay_t<F> Function;
@@ -129,7 +129,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") ThreadId final {
     static auto Main() noexcept -> ThreadId;
 
     [[nodiscard]] auto ToString() const -> String;
-    friend auto operator<<(std::ostream& os, const ThreadId& self) noexcept -> std::ostream&
+    friend auto operator<<(std::ostream& os, const ThreadId& self) -> std::ostream&
     {
         os << self.ToString();
         return os;
@@ -274,7 +274,7 @@ private:
     }
 
     static auto trampoline(void* arg) noexcept -> void*;
-    static auto getMainThreadState() noexcept -> const Own<State>&;
+    static auto getMainThreadState() -> const Own<State>&;
 
     static thread_local Own<State> tCurrent;
     static const bool s_mainThreadInitialized;
@@ -289,8 +289,8 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Thread::Builder final {
     VIOLET_IMPLICIT Builder() noexcept = default;
     ~Builder() = default;
 
-    auto WithName(Str name) & noexcept -> Builder&;
-    auto WithName(Str name) && noexcept -> Builder&&;
+    auto WithName(Str name) & -> Builder&;
+    auto WithName(Str name) && -> Builder&&;
 
     auto WithStackSize(UInt bytes) & noexcept -> Builder&;
     auto WithStackSize(UInt bytes) && noexcept -> Builder&&;

@@ -67,7 +67,7 @@ auto isMainThread() noexcept -> bool
 #endif
 }
 
-void setThreadName(const String& name) noexcept
+void setThreadName(const String& name)
 {
     if (name.empty()) {
         return;
@@ -100,7 +100,7 @@ struct Thread::start final {
 thread_local Own<Thread::State> Thread::tCurrent = nullptr;
 const bool Thread::s_mainThreadInitialized = (static_cast<void>(Thread::getMainThreadState()), true);
 
-auto Thread::getMainThreadState() noexcept -> const Own<State>&
+auto Thread::getMainThreadState() -> const Own<State>&
 {
     VIOLET_LIKELY_IF(void* state = g_mainThreadState.load(std::memory_order_acquire); state != nullptr)
     {

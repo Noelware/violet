@@ -30,7 +30,7 @@
 using violet::UInt64;
 using violet::filesystem::File;
 
-auto File::Lock() const noexcept -> io::Result<void>
+auto File::Lock() const -> io::Result<void>
 {
     if (!this->Valid()) {
         return Err(VIOLET_IO_ERROR(InvalidInput, String, "current file is not valid"));
@@ -44,7 +44,7 @@ auto File::Lock() const noexcept -> io::Result<void>
     return {};
 }
 
-auto File::SharedLock() const noexcept -> io::Result<void>
+auto File::SharedLock() const -> io::Result<void>
 {
     if (!this->Valid()) {
         return Err(VIOLET_IO_ERROR(InvalidInput, String, "current file is not valid"));
@@ -58,7 +58,7 @@ auto File::SharedLock() const noexcept -> io::Result<void>
     return {};
 }
 
-auto File::Unlock() const noexcept -> io::Result<void>
+auto File::Unlock() const -> io::Result<void>
 {
     if (!this->Valid()) {
         return Err(VIOLET_IO_ERROR(InvalidInput, String, "current file is not valid"));

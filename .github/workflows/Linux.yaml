@@ -134,6 +134,75 @@ jobs:
 
             - run: bazel test //violet/... ${{env.BAZELFLAGS}}
 
+    # Tests code that is only compiled when a feature flag from `buildsystem/bazel/flags` is set.
+    bazel-feature-flags:
+        name: "Bazel / Feature Configuration [${{matrix.name}}]"
+        runs-on: ubuntu-26.04
+        container:
+            image: ghcr.io/noelware/violet/ci:clang-23@sha256:1fceb63b2f0c03438834cdb7e187d849eb6265901a96b64c13336073fe4f9ef6
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: "io_compression=zstd"
+                      key: io-compression-zstd
+                      targets: //violet/io/experimental/...
+                      flags: --//buildsystem/bazel/flags:io_compression=zstd
+                    - name: "io_compression=zlib"
+                      key: io-compression-zlib
+                      targets: //violet/io/experimental/...
+                      flags: --//buildsystem/bazel/flags:io_compression=zlib
+                    - name: "io_compression=brotli"
+                      key: io-compression-brotli
+                      targets: //violet/io/experimental/...
+                      flags: --//buildsystem/bazel/flags:io_compression=brotli
+                    - name: "io_compression=zstd,zlib,brotli"
+                      key: io-compression-all
+                      targets: //violet/io/experimental/...
+                      flags: --//buildsystem/bazel/flags:io_compression=zstd,zlib,brotli
+                    - name: "backwards_stl=optional"
+                      key: backwards-stl-optional
+                      targets: //violet/...
+                      flags: --//buildsystem/bazel/flags:backwards_stl=optional
+                    - name: "backwards_stl=expected"
+                      key: backwards-stl-expected
+                      targets: //violet/...
+                      flags: --//buildsystem/bazel/flags:backwards_stl=expected
+                    - name: "backwards_stl=pair"
+                      key: backwards-stl-pair
+                      targets: //violet/...
+                      flags: --//buildsystem/bazel/flags:backwards_stl=pair
+                    - name: "backwards_stl=tuple"
+                      key: backwards-stl-tuple
+                      targets: //violet/...
+                      flags: --//buildsystem/bazel/flags:backwards_stl=tuple
+                    - name: "backwards_stl=absl_status abseil=True"
+                      key: backwards-stl-absl-status
+                      targets: //violet/...
+                      flags: --//buildsystem/bazel/flags:backwards_stl=absl_status --//buildsystem/bazel/flags:abseil=True
+                    - name: "backwards_stl=<all> abseil=True"
+                      key: backwards-stl-all
+                      targets: //violet/...
+                      flags: --//buildsystem/bazel/flags:backwards_stl=optional,expected,absl_status,pair,tuple --//buildsystem/bazel/flags:abseil=True
+                    - name: "unsafe_polymorphic_relocation=True"
+                      key: unsafe-polymorphic-relocation
+                      targets: //violet/...
+                      flags: --//buildsystem/bazel/flags:unsafe_polymorphic_relocation=True
+        env:
+            USE_BAZEL_VERSION: "9.1.1"
+            BAZELFLAGS: "--config=ci --config=cxx26 --action_env=CC --action_env=CXX ${{matrix.flags}}"
+            CXX: "clang++-23"
+            CC: "clang-23"
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+              with:
+                bazelisk-cache: true # avoid installing Bazel each time
+                repository-cache: true # cache repositories in `MODULE.bazel`
+                disk-cache: linux-feature-${{matrix.key}}
+
+            - run: bazel test ${{matrix.targets}} ${{env.BAZELFLAGS}}
+
     # This will test compatibility between different compilers.
     bazel-compiler-support:
         name: "Bazel / Compiler Compatibility [compiler=${{matrix.compiler}}]"

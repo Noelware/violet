@@ -28,7 +28,7 @@
 #include <climits> // IWYU pragma: keep
 #include <unistd.h>
 
-auto violet::sys::WorkingDirectory() noexcept -> io::Result<filesystem::Path>
+auto violet::sys::WorkingDirectory() -> io::Result<filesystem::Path>
 {
     Array<char, PATH_MAX> buf;
     if (::getcwd(buf.data(), buf.size()) == nullptr) {

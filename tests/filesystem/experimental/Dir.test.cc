@@ -30,7 +30,7 @@
 
 using namespace violet;
 using namespace violet::filesystem;
-using namespace violet::fs::experimental;
+using namespace violet::filesystem::experimental;
 using namespace violet::filesystem::testing;
 
 namespace {

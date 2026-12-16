@@ -31,7 +31,7 @@
 #include <unistd.h>
 
 using violet::filesystem::PathRef;
-using violet::fs::experimental::Dir;
+using violet::filesystem::experimental::Dir;
 
 using violet::io::Error;
 

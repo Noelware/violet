@@ -233,7 +233,7 @@ struct VIOLET_API Any final {
     /// @tparam T expected type of the stored value to downcast from
     /// @returns a copy of the stored value if `T` was matched, [`violet::Nothing`] otherwise.
     template<typename T>
-    auto Downcast() const noexcept -> Optional<T>
+    auto Downcast() const noexcept(std::is_nothrow_copy_constructible_v<T>) -> Optional<T>
     {
 #if VIOLET_FEATURE(RTTI)
         if (this->n_type != typeid(T)) {
@@ -251,19 +251,19 @@ struct VIOLET_API Any final {
     /// @tparam T expected type of the stored value to downcast from
     /// @returns a copy of the stored value that casts to `T`.
     template<typename T>
-    auto DowncastUnchecked(Unsafe) const noexcept -> T
+    auto DowncastUnchecked(Unsafe) const noexcept(std::is_nothrow_copy_constructible_v<T>) -> T
     {
         return *static_cast<const T*>(this->n_self);
     }
 
 #if VIOLET_FEATURE(RTTI)
     /// Returns the demangled name of the stored type.
-    [[nodiscard]] auto TypeName() const noexcept -> String;
+    [[nodiscard]] auto TypeName() const -> String;
 #endif
 
     /// Returns a string representation of the stored value.
-    [[nodiscard]] auto ToString() const noexcept -> violet::String;
-    friend auto operator<<(std::ostream& os, const Any& self) noexcept -> std::ostream&
+    [[nodiscard]] auto ToString() const -> violet::String;
+    friend auto operator<<(std::ostream& os, const Any& self) -> std::ostream&
     {
         return os << self.ToString();
     }

@@ -505,7 +505,7 @@ struct VIOLET_API NOELDOC_SINCE("26.02.03") is_result: std::false_type { };
 template<typename T, typename E>
 struct VIOLET_API NOELDOC_SINCE("26.02.03") is_result<Result<T, E>>: std::true_type { };
 
-#if VIOLET_REQUIRE_STL(202302L)
+#if VIOLET_REQUIRE_STL(202302L) && VIOLET_FEATURE(BACKWARDS_STL_EXPECTED)
 template<typename T, typename E>
 struct VIOLET_API NOELDOC_SINCE("26.02.03") is_result<std::expected<T, E>>: std::true_type { };
 #endif

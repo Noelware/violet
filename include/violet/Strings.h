@@ -458,7 +458,7 @@ auto SplitOnce(Str input, char delim) noexcept -> Pair<Str, Optional<Str>>;
 /// @return the joined string
 template<std::ranges::input_range Range>
     requires(Stringify<std::ranges::range_value_t<Range>>)
-auto Join(const Range& range, Str delim) noexcept -> String
+auto Join(const Range& range, Str delim) -> String
 {
     return Join(range, delim, [](const auto& value) -> String { return violet::ToString(value); });
 }
@@ -490,7 +490,7 @@ template<std::ranges::input_range Range, typename Fun>
     requires(callable<Fun, const std::ranges::range_value_t<Range>&>,
         callable_returns<Fun, violet::String, const std::ranges::range_value_t<Range>&>)
 #endif
-auto Join(const Range& range, Str delim, Fun&& mapper) noexcept -> String
+auto Join(const Range& range, Str delim, Fun&& mapper) -> String
 {
     String result;
     bool first = true;

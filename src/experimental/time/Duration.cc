@@ -80,7 +80,7 @@ auto Unit::Match(Str input, UInt position) noexcept -> Optional<Pair<Unit, UInt>
 
 } // namespace
 
-auto Duration::FromStr(Str input) noexcept -> Result<Duration, ParseDurationError>
+auto Duration::FromStr(Str input) -> Result<Duration, ParseDurationError>
 {
     if (input.empty()) {
         return Err(duration::InputEmpty{});

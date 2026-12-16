@@ -69,7 +69,7 @@ VIOLET_API
 auto close(RawFd fd) noexcept -> Result<void>;
 
 VIOLET_API
-auto toString(RawFd fd) noexcept -> String;
+auto toString(RawFd fd) -> String;
 
 template<typename Self>
 struct Ops {
@@ -103,7 +103,7 @@ struct Ops {
 
     /// Returns a text representation of this descriptor.
     [[nodiscard]]
-    auto ToString() const noexcept -> String
+    auto ToString() const -> String
     {
         return toString(this->asRawFd());
     }

@@ -64,8 +64,8 @@ struct VIOLET_API NOELDOC_SINCE("26.02") TempBuilder final {
     }
 #endif
 
-    [[nodiscard]] VIOLET_API auto MkFile() const noexcept -> io::Result<TempFile>;
-    [[nodiscard]] VIOLET_API auto MkDir() const noexcept -> io::Result<TempDir>;
+    [[nodiscard]] VIOLET_API auto MkFile() const -> io::Result<TempFile>;
+    [[nodiscard]] VIOLET_API auto MkDir() const -> io::Result<TempDir>;
 
 private:
     UInt32 n_randomness = 8;
@@ -113,7 +113,7 @@ struct VIOLET_API TempFile final {
 
     VIOLET_API [[nodiscard]] auto File() const noexcept -> const File&;
     VIOLET_API [[nodiscard]] auto Path() const noexcept -> const Optional<Path>&;
-    VIOLET_API auto Persist(PathRef dst) noexcept -> io::Result<struct File>;
+    VIOLET_API auto Persist(PathRef dst) -> io::Result<struct File>;
 
 private:
     friend struct TempBuilder;

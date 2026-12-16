@@ -145,7 +145,7 @@ private:
 
 } // namespace
 
-auto violet::subprocess::GetPipeReader() noexcept -> UniquePtr<PipeReader>
+auto violet::subprocess::GetPipeReader() -> UniquePtr<PipeReader>
 {
     return std::make_unique<KqueuePipeReader>();
 }

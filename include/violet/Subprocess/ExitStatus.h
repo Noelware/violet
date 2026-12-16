@@ -99,7 +99,7 @@ struct VIOLET_API NOELDOC_SINCE("26.07") ExitStatus final {
         return this->n_code;
     }
 
-    [[nodiscard]] auto ToString() const noexcept -> String;
+    [[nodiscard]] auto ToString() const -> String;
     friend auto operator<<(std::ostream& os, const ExitStatus& self) -> std::ostream&
     {
         return os << self.ToString();

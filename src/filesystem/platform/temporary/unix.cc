@@ -93,7 +93,7 @@ auto violet::filesystem::SystemTempDirectory() -> io::Result<Path>
     return Path("/tmp");
 }
 
-auto TempBuilder::MkDir() const noexcept -> io::Result<TempDir>
+auto TempBuilder::MkDir() const -> io::Result<TempDir>
 {
     VIOLET_TRY(auto sys, SystemTempDirectory());
     for (;;) {
@@ -113,7 +113,7 @@ auto TempBuilder::MkDir() const noexcept -> io::Result<TempDir>
     }
 }
 
-auto TempBuilder::MkFile() const noexcept -> io::Result<TempFile>
+auto TempBuilder::MkFile() const -> io::Result<TempFile>
 {
     VIOLET_TRY(auto sys, SystemTempDirectory());
     for (;;) {
@@ -158,7 +158,7 @@ TempDir::~TempDir()
 auto TempDir::Release() noexcept -> filesystem::Path
 {
     this->n_released = true;
-    return this->n_path;
+    return VIOLET_MOVE(this->n_path);
 }
 
 TempFile::TempFile(violet::filesystem::File file, Optional<violet::filesystem::Path> explicitPath) noexcept
@@ -197,7 +197,7 @@ auto TempFile::Path() const noexcept -> const Optional<struct Path>&
     return this->n_explicitPath;
 }
 
-auto TempFile::Persist(PathRef dst) noexcept -> io::Result<struct File>
+auto TempFile::Persist(PathRef dst) -> io::Result<struct File>
 {
     if (!this->n_explicitPath.HasValue()) {
         return Err(VIOLET_IO_ERROR(InvalidData, String, "this temporary file has already persisted somewhere else"));

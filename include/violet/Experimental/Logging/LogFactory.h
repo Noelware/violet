@@ -66,7 +66,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") LogFactory final {
     ///
     /// @param name unique name of the logger to retrieve.
     /// @returns logger instance corresponding to the requested name.
-    static auto Get(Str name) noexcept -> Logger;
+    static auto Get(Str name) -> Logger;
 
     /// Initializes the logging factory with a specified `level` and a list of async and/or synchronous
     /// sinks.

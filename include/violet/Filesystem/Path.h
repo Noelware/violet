@@ -323,7 +323,7 @@ struct NOELDOC_SINCE("26.02") BasePath {
 
     /// Returns the underlying string of this path.
     [[nodiscard]]
-    constexpr auto Data() const noexcept -> StringType
+    constexpr auto Data() const noexcept(std::is_nothrow_copy_constructible_v<StringType>) -> StringType
     {
         return getThisObject().storage();
     }
@@ -412,7 +412,7 @@ struct NOELDOC_SINCE("26.02") BasePath {
 
     /// Returns the path as its string type.
     [[nodiscard]]
-    constexpr auto ToString() const noexcept -> StringType
+    constexpr auto ToString() const noexcept(std::is_nothrow_copy_constructible_v<StringType>) -> StringType
     {
         return this->Data();
     }
@@ -431,7 +431,7 @@ struct NOELDOC_SINCE("26.02") BasePath {
     /// assert(p2.Filename() == "noeltowa");
     /// ```
     [[nodiscard]]
-    auto Filename() const noexcept -> StringType
+    auto Filename() const noexcept(std::is_nothrow_copy_constructible_v<StringType>) -> StringType
     {
         if (this->Empty()) {
             return {};
@@ -462,7 +462,7 @@ struct NOELDOC_SINCE("26.02") BasePath {
     /// assert(!p3.Extension());
     /// ```
     [[nodiscard]]
-    auto Extension() const noexcept -> Optional<StringType>
+    auto Extension() const noexcept(std::is_nothrow_copy_constructible_v<StringType>) -> Optional<StringType>
     {
         StringType filename = this->Filename();
 
@@ -487,7 +487,7 @@ struct NOELDOC_SINCE("26.02") BasePath {
     /// assert(p2.Stem() == ".gitignore");
     /// ```
     [[nodiscard]]
-    auto Stem() const noexcept -> StringType
+    auto Stem() const noexcept(std::is_nothrow_copy_constructible_v<StringType>) -> StringType
     {
         StringType filename = this->Filename();
 
@@ -764,7 +764,7 @@ struct NOELDOC_SINCE("26.02") BasePath {
     template<typename T>
         requires std::constructible_from<StringType, const T&>
     NOELDOC_SINCE("26.11")
-    friend constexpr auto operator/(const BasePath& self, const T& rhs) noexcept
+    friend constexpr auto operator/(const BasePath& self, const T& rhs)
     {
         return self.Join(StringType(rhs));
     }
@@ -877,7 +877,7 @@ struct VIOLET_API NOELDOC_SINCE("26.02") PathRef final: public BasePath<PathRef,
     /// assert(canon == "/usr/bin/clang");
     /// ```
     [[nodiscard]]
-    auto Canonicalize() const noexcept -> Path;
+    auto Canonicalize() const -> Path;
 
     /// Returns the underlying string view.
     constexpr VIOLET_IMPLICIT operator Str() const noexcept
@@ -944,7 +944,7 @@ struct VIOLET_API NOELDOC_SINCE("26.02") Path final: public BasePath<Path, Strin
 
     /// Constructs a path by copying the string of `path`.
     /// @param path the path to copy
-    VIOLET_IMPLICIT Path(PathRef path) noexcept;
+    VIOLET_IMPLICIT Path(PathRef path);
 
     /// Returns the path of an open file descriptor, as reported by the OS.
     /// @param descriptor the file descriptor to look up
@@ -998,7 +998,7 @@ private:
     friend struct PathRef;
 
     [[nodiscard]]
-    constexpr auto storage() const noexcept -> String
+    constexpr auto storage() const -> String
     {
         return this->n_path;
     }
@@ -1075,12 +1075,12 @@ inline PathRef::PathRef(const Path& path) noexcept
 {
 }
 
-inline Path::Path(PathRef path) noexcept
+inline Path::Path(PathRef path)
     : n_path(path.n_path)
 {
 }
 
-inline auto PathRef::Canonicalize() const noexcept -> Path
+inline auto PathRef::Canonicalize() const -> Path
 {
     return {path_internal::canonicalize(this->n_path)};
 }

@@ -83,10 +83,10 @@ struct VIOLET_API NOELDOC_SINCE("26.07") PID final {
     }
 
     /// Returns a string representation of this `PID`.
-    [[nodiscard]] auto ToString() const noexcept -> String;
+    [[nodiscard]] auto ToString() const -> String;
 
     /// Writes the string representation of this `PID` to an output stream.
-    friend auto operator<<(std::ostream& os, const PID& self) noexcept -> std::ostream&
+    friend auto operator<<(std::ostream& os, const PID& self) -> std::ostream&
     {
         return os << self.ToString();
     }

@@ -106,7 +106,7 @@ auto close(RawFd fd) noexcept -> Result<void>
     return {};
 }
 
-auto toString(RawFd fd) noexcept -> String
+auto toString(RawFd fd) -> String
 {
     if (!isFdValid(fd)) {
         return "fd(invalid)";

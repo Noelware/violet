@@ -32,7 +32,7 @@
 
 using value_type = violet::io::FileDescriptor::value_type;
 
-auto violet::filesystem::xattr::Get(value_type fd, Str key) noexcept -> io::Result<Optional<Vec<UInt8>>>
+auto violet::filesystem::xattr::Get(value_type fd, Str key) -> io::Result<Optional<Vec<UInt8>>>
 {
     ssize_t size = ::fgetxattr(fd, key.data(), nullptr, 0, 0, 0);
     if (size == -1) {
@@ -52,7 +52,7 @@ auto violet::filesystem::xattr::Get(value_type fd, Str key) noexcept -> io::Resu
     return buf;
 }
 
-auto violet::filesystem::xattr::Set(value_type fd, Str key, Span<const UInt8> value) noexcept -> io::Result<void>
+auto violet::filesystem::xattr::Set(value_type fd, Str key, Span<const UInt8> value) -> io::Result<void>
 {
     if (::fsetxattr(fd, key.data(), value.data(), value.size(), 0, 0) < 0) {
         return Err(io::Error::OSError());
@@ -61,7 +61,7 @@ auto violet::filesystem::xattr::Set(value_type fd, Str key, Span<const UInt8> va
     return {};
 }
 
-auto violet::filesystem::xattr::Remove(value_type fd, Str key) noexcept -> io::Result<void>
+auto violet::filesystem::xattr::Remove(value_type fd, Str key) -> io::Result<void>
 {
     if (::fremovexattr(fd, key.data(), 0) < 0) {
         return Err(io::Error::OSError());
@@ -70,7 +70,7 @@ auto violet::filesystem::xattr::Remove(value_type fd, Str key) noexcept -> io::R
     return {};
 }
 
-auto violet::filesystem::xattr::List(value_type) noexcept -> io::Result<Iter>
+auto violet::filesystem::xattr::List(value_type) -> io::Result<Iter>
 {
     return Err(VIOLET_IO_ERROR(Unsupported, String, "unsupported operation"));
 }

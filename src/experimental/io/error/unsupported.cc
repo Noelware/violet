@@ -38,7 +38,7 @@ auto PlatformError::Kind() const noexcept -> ErrorKind
     return static_cast<ErrorKind>(kInvalidErrorCode);
 }
 
-auto PlatformError::ToString() const noexcept -> String
+auto PlatformError::ToString() const -> String
 {
     return "unsupported platform";
 }

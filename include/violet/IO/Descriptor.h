@@ -70,7 +70,7 @@ struct VIOLET_API NOELDOC_SINCE("26.02") FileDescriptor final {
     ///
     /// - Windows: `handle(<hex of handle>)`
     /// - POSIX:   `fd(<id>)`
-    [[nodiscard]] VIOLET_API auto ToString() const noexcept -> String;
+    [[nodiscard]] VIOLET_API auto ToString() const -> String;
 
     NOELDOC_SINCE("26.07")
     friend auto operator<<(std::ostream& os, const FileDescriptor& self) -> std::ostream&
@@ -83,7 +83,7 @@ struct VIOLET_API NOELDOC_SINCE("26.02") FileDescriptor final {
         -> io::Result<UInt>;
 
     /// @see violet::io::Writable
-    [[nodiscard]] VIOLET_API NOELDOC_SEE("violet::io::Writable") auto Write(Span<const UInt8> buf) const noexcept
+    [[nodiscard]] VIOLET_API NOELDOC_SEE("violet::io::Writable") auto Write(Span<const UInt8> buf) const
         -> io::Result<UInt>;
 
     /// @see violet::io::Writable

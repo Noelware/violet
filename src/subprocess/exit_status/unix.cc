@@ -76,7 +76,7 @@ auto ExitStatus::Signal() const noexcept -> Optional<value_type>
     return WTERMSIG(this->n_code);
 }
 
-auto ExitStatus::ToString() const noexcept -> String
+auto ExitStatus::ToString() const -> String
 {
     return std::format("ExitStatus(code={}, exited={}, signaled={}, stopped={}, coreDumped={})",
         this->Code().UnwrapOr(0), this->Exited(), this->Signaled(), this->Stopped(), this->CoreDumped());

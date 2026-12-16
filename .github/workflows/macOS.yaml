@@ -126,3 +126,34 @@ jobs:
 
             - run: exit 1
               if: steps.test.outcome == 'failure'
+
+    # Tests code that is only compiled when a feature flag from `buildsystem/bazel/flags` is set. Linux
+    # runs every value on its own; macOS only checks that they all build and pass together.
+    bazel-feature-flags:
+        name: "Bazel / Feature Configuration [${{matrix.name}}]"
+        runs-on: macos-26
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: "io_compression=zstd,zlib,brotli"
+                      key: io-compression-all
+                      targets: //violet/io/experimental/...
+                      flags: --//buildsystem/bazel/flags:io_compression=zstd,zlib,brotli
+                    - name: "backwards_stl=<all> abseil=True"
+                      key: backwards-stl-all
+                      targets: //violet/...
+                      flags: --//buildsystem/bazel/flags:backwards_stl=optional,expected,absl_status,pair,tuple --//buildsystem/bazel/flags:abseil=True
+        env:
+            USE_BAZEL_VERSION: "8.6.0"
+            BAZELFLAGS: "--config=ci --config=cxx26 --action_env=SDKROOT --host_action_env=SDKROOT ${{matrix.flags}}"
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: ./.github/actions/setup-macos
+            - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+              with:
+                  bazelisk-cache: true
+                  repository-cache: true
+                  disk-cache: macos-feature-${{matrix.key}}
+
+            - run: bazel test ${{matrix.targets}} ${{env.BAZELFLAGS}}

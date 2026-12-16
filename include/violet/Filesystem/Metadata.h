@@ -97,7 +97,7 @@ struct VIOLET_API NOELDOC_SINCE("26.02") FileType final {
         return this->n_tag.Contains(tag::kSymlink);
     }
 
-    [[nodiscard]] auto ToString() const noexcept -> String
+    [[nodiscard]] auto ToString() const -> String
     {
         std::ostringstream os;
         os << *this;
@@ -105,7 +105,7 @@ struct VIOLET_API NOELDOC_SINCE("26.02") FileType final {
         return os.str();
     }
 
-    friend auto operator<<(std::ostream& os, const FileType& self) noexcept -> std::ostream&
+    friend auto operator<<(std::ostream& os, const FileType& self) -> std::ostream&
     {
         os << "FileType(type=";
 

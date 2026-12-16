@@ -66,8 +66,8 @@ struct VIOLET_API NOELDOC_SINCE("26.02") Mode final {
     {
     }
 
-    [[nodiscard]] auto ToString() const noexcept -> String;
-    friend auto operator<<(std::ostream& os, const Mode& self) noexcept -> std::ostream&
+    [[nodiscard]] auto ToString() const -> String;
+    friend auto operator<<(std::ostream& os, const Mode& self) -> std::ostream&
     {
         return os << self.ToString();
     }
@@ -189,8 +189,8 @@ struct VIOLET_API NOELDOC_SINCE("26.02") Permissions final {
     [[nodiscard]] VIOLET_API auto Mode() const noexcept -> struct Mode;
 #endif
 
-    [[nodiscard]] VIOLET_API auto ToString() const noexcept -> String;
-    friend auto operator<<(std::ostream& os, const Permissions& self) noexcept -> std::ostream&
+    [[nodiscard]] VIOLET_API auto ToString() const -> String;
+    friend auto operator<<(std::ostream& os, const Permissions& self) -> std::ostream&
     {
         return os << self.ToString();
     }

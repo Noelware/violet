@@ -39,7 +39,7 @@ impl(write, Result<UInt>, RawFd, Span<const UInt8>);
 impl(flush, Result<void>, RawFd);
 impl(close, Result<void>, RawFd);
 
-auto toString(RawFd) noexcept -> String
+auto toString(RawFd) -> String
 {
     return "fd(unsupported)";
 }

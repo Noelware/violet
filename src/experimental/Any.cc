@@ -76,13 +76,13 @@ auto Any::operator=(Any&& other) noexcept -> Any&
 }
 
 #if VIOLET_FEATURE(RTTI)
-auto Any::TypeName() const noexcept -> String
+auto Any::TypeName() const -> String
 {
     return util::DemangleCXXName(this->n_type.name());
 }
 #endif
 
-auto Any::ToString() const noexcept -> String
+auto Any::ToString() const -> String
 {
     if (this->n_vtable.ToString != nullptr) {
         return this->n_vtable.ToString(this->n_self);

@@ -31,7 +31,7 @@ auto Permissions::Readonly() const noexcept -> bool
 
 void Permissions::SetReadonly(bool) noexcept { }
 
-auto Permissions::ToString() const noexcept -> String
+auto Permissions::ToString() const -> String
 {
     return "Permissions(unsupported system)";
 }

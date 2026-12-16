@@ -136,13 +136,13 @@ struct VIOLET_API NOELDOC_SINCE("26.04.05") SourceLocation final {
     }
 
     [[nodiscard]]
-    __violet_constexpr_std_format__ auto ToString() const noexcept -> std::string
+    __violet_constexpr_std_format__ auto ToString() const -> std::string
     {
         return std::format("SourceLocation(.file={}, .line={}, .column={}, .function=\"{}\")", this->File, this->Line,
             this->Column, this->Function);
     }
 
-    friend auto operator<<(std::ostream& os, const SourceLocation& self) noexcept -> std::ostream&
+    friend auto operator<<(std::ostream& os, const SourceLocation& self) -> std::ostream&
     {
         if (!self.File.empty()) {
             os << self.File;

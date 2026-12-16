@@ -125,7 +125,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Logger final {
     }
 
     /// Sets or changes the name of this logger.
-    auto WithName(Str name) noexcept -> Logger&
+    auto WithName(Str name) -> Logger&
     {
         this->n_name = name;
         return *this;
@@ -133,7 +133,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Logger final {
 
     template<typename SinkT>
         requires(!std::is_abstract_v<SinkT> && std::derived_from<SinkT, Sink>)
-    auto AddSink(SinkT* sink) noexcept -> Logger&
+    auto AddSink(SinkT* sink) -> Logger&
     {
         this->n_sinks.emplace_back(sink);
         return *this;
@@ -141,7 +141,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Logger final {
 
     template<typename SinkT, typename... Args>
         requires(!std::is_abstract_v<SinkT> && std::derived_from<SinkT, Sink>)
-    auto AddSink(Args&&... args) noexcept -> Logger&
+    auto AddSink(Args&&... args) -> Logger&
     {
         this->n_sinks.emplace(Own<Sink>::New<SinkT>(VIOLET_FWD(Args, args)...));
         return *this;
@@ -149,7 +149,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Logger final {
 
     template<typename SinkT>
         requires(!std::is_abstract_v<SinkT> && std::derived_from<SinkT, AsyncSink>)
-    auto AddAsyncSink(SinkT* sink) noexcept -> Logger&
+    auto AddAsyncSink(SinkT* sink) -> Logger&
     {
         this->n_asyncSinks.emplace_back(sink);
         return *this;
@@ -157,7 +157,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Logger final {
 
     template<typename SinkT, typename... Args>
         requires(!std::is_abstract_v<SinkT> && std::derived_from<SinkT, AsyncSink>)
-    auto AddSink(Args&&... args) noexcept -> Logger&
+    auto AddSink(Args&&... args) -> Logger&
     {
         this->n_asyncSinks.emplace(Own<AsyncSink>::New<SinkT>(VIOLET_FWD(Args, args)...));
         return *this;
@@ -178,13 +178,13 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Logger final {
     /// @returns a log `Entry` for further attribute attachment.
     // NOLINTNEXTLINE(modernize-use-nodiscard)
     [[maybe_unused]] auto Log(
-        LogLevel level, Str message, SourceLocation loc = std::source_location::current()) const noexcept -> Entry
+        LogLevel level, Str message, SourceLocation loc = std::source_location::current()) const -> Entry
     {
         return this->Log(Record::Now(level, message, loc));
     }
 
 #define __method__(level)                                                                                              \
-    [[maybe_unused]] auto level(Str message, SourceLocation loc = std::source_location::current()) const noexcept      \
+    [[maybe_unused]] auto level(Str message, SourceLocation loc = std::source_location::current()) const               \
         -> Entry                                                                                                       \
     {                                                                                                                  \
         return this->Log(Record::Now(LogLevel::level, message, loc));                                                  \
@@ -198,7 +198,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Logger final {
     __method__(Fatal);
 
     // NOLINTNEXTLINE
-    [[maybe_unused]] auto Warn(Str message, SourceLocation loc = std::source_location::current()) const noexcept
+    [[maybe_unused]] auto Warn(Str message, SourceLocation loc = std::source_location::current()) const
         -> Entry
     {
         return this->Log(Record::Now(LogLevel::Warning, message, loc));

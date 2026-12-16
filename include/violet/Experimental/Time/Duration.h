@@ -289,7 +289,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.06.05") Duration final {
     ///
     /// @param input the textual duration to parse.
     /// @return the parsed [`Duration`], or an error describing why parsing failed.
-    static auto FromStr(Str input) noexcept -> Result<Duration, ParseDurationError>;
+    static auto FromStr(Str input) -> Result<Duration, ParseDurationError>;
 
     /// Casts this [`Duration`] to an arbitrary [`std::chrono::duration`] type `Dur`.
     ///

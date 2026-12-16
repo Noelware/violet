@@ -136,7 +136,7 @@ auto PlatformError::Get() const noexcept -> PlatformError::error_type
     return this->n_value;
 }
 
-auto PlatformError::ToString() const noexcept -> String
+auto PlatformError::ToString() const -> String
 {
     return strerror(this->n_value);
 }

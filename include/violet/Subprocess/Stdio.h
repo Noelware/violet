@@ -183,7 +183,7 @@ struct VIOLET_API NOELDOC_SINCE("26.07") ChildStdin final {
 
     /// Writes `buf` to the child's stdin.
     /// @returns the number of bytes successfully written, or an I/O error.
-    [[nodiscard]] auto Write(Span<const UInt8> buf) const noexcept -> io::Result<UInt>
+    [[nodiscard]] auto Write(Span<const UInt8> buf) const -> io::Result<UInt>
     {
         return this->Descriptor.Write(buf);
     }

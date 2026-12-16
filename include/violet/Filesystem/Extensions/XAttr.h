@@ -60,7 +60,7 @@ struct Iter;
 /// @param fd the raw file descriptor
 /// @param key the key to append
 /// @param value the byte array that presents the value of this extended attribute
-VIOLET_API NOELDOC_SINCE("26.04") auto Set(io::FileDescriptor::value_type fd, Str key, Span<const UInt8> value) noexcept
+VIOLET_API NOELDOC_SINCE("26.04") auto Set(io::FileDescriptor::value_type fd, Str key, Span<const UInt8> value)
     -> io::Result<void>;
 
 /// Retrieves the value of a file's extended attribute. Returns an error if the attribute
@@ -68,17 +68,17 @@ VIOLET_API NOELDOC_SINCE("26.04") auto Set(io::FileDescriptor::value_type fd, St
 ///
 /// @param fd the raw file descriptor
 /// @param key the key to append
-VIOLET_API NOELDOC_SINCE("26.04") auto Get(io::FileDescriptor::value_type fd, Str key) noexcept
+VIOLET_API NOELDOC_SINCE("26.04") auto Get(io::FileDescriptor::value_type fd, Str key)
     -> io::Result<Optional<Vec<UInt8>>>;
 
 /// Removes an extended attribute for the file.
 /// @param fd the raw file descriptor
 /// @param key the key to remove
-VIOLET_API NOELDOC_SINCE("26.04") auto Remove(io::FileDescriptor::value_type fd, Str key) noexcept -> io::Result<void>;
+VIOLET_API NOELDOC_SINCE("26.04") auto Remove(io::FileDescriptor::value_type fd, Str key) -> io::Result<void>;
 
 /// Returns a iterator that lists all extended attributes present on this file.
 /// @param fd the raw file descriptor
-VIOLET_API NOELDOC_SINCE("26.04") auto List(io::FileDescriptor::value_type fd) noexcept -> io::Result<Iter>;
+VIOLET_API NOELDOC_SINCE("26.04") auto List(io::FileDescriptor::value_type fd) -> io::Result<Iter>;
 
 /// A iterator that provides a list of a file's extended attributes.
 ///
@@ -95,7 +95,7 @@ struct VIOLET_API NOELDOC_SINCE("26.04") Iter final: public Iterator<Iter> {
     VIOLET_API auto Next() noexcept -> Optional<Item>;
 
 private:
-    friend auto violet::filesystem::xattr::List(io::FileDescriptor::value_type) noexcept -> io::Result<Iter>;
+    friend auto violet::filesystem::xattr::List(io::FileDescriptor::value_type) -> io::Result<Iter>;
 
     /// The platform-implementation of the iterator itself.
     struct Impl;

@@ -83,7 +83,7 @@ struct InputTooLong final {
     String Input;
 
     [[nodiscard]]
-    auto ToString() const noexcept -> String
+    auto ToString() const -> String
     {
         return std::format("input too large: {}", this->Input);
     }
@@ -340,7 +340,7 @@ constexpr auto CheckedMul(N one, N two) noexcept -> Optional<N>
 ///
 /// @param input string slice containing the textual representation to parse
 template<std::floating_point F>
-constexpr auto Parse(Str input) noexcept -> Result<F, Error>
+constexpr auto Parse(Str input) -> Result<F, Error>
 {
     __from_chars__(F, const auto value, input.data(), input.data() + input.size());
     return value;
@@ -378,7 +378,7 @@ inline auto locale() -> locale_t
 ///
 /// @param input string slice containing the textual representation to parse
 template<std::floating_point F>
-auto Parse(Str input) noexcept -> Result<F, Error>
+auto Parse(Str input) -> Result<F, Error>
 {
     Slice<char, 128> buf;
     if (input.size() >= buf.Size()) {

@@ -26,22 +26,22 @@
 
 using value_type = violet::io::FileDescriptor::value_type;
 
-auto violet::filesystem::xattr::Get(value_type, Str) noexcept -> io::Result<Optional<Vec<UInt8>>>
+auto violet::filesystem::xattr::Get(value_type, Str) -> io::Result<Optional<Vec<UInt8>>>
 {
     return Err(VIOLET_IO_ERROR(Unsupported, String, "unsupported operation"));
 }
 
-auto violet::filesystem::xattr::Set(value_type, Str, Span<const UInt8>) noexcept -> io::Result<void>
+auto violet::filesystem::xattr::Set(value_type, Str, Span<const UInt8>) -> io::Result<void>
 {
     return Err(VIOLET_IO_ERROR(Unsupported, String, "unsupported operation"));
 }
 
-auto violet::filesystem::xattr::Remove(value_type, Str) noexcept -> io::Result<void>
+auto violet::filesystem::xattr::Remove(value_type, Str) -> io::Result<void>
 {
     return Err(VIOLET_IO_ERROR(Unsupported, String, "unsupported operation"));
 }
 
-auto violet::filesystem::xattr::List(value_type) noexcept -> io::Result<Iter>
+auto violet::filesystem::xattr::List(value_type) -> io::Result<Iter>
 {
     return Err(VIOLET_IO_ERROR(Unsupported, String, "unsupported operation"));
 }
