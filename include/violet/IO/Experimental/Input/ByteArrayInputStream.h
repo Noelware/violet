@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -21,61 +21,126 @@
 
 #pragma once
 
-#include <violet/IO/Error.h>
 #include <violet/IO/Experimental/InputStream.h>
+#include <violet/IO/Experimental/Seekable.h>
+#include <violet/IO/Experimental/ZeroCopyInputStream.h>
 
 namespace violet::io::experimental {
 
-/// A simple [`InputStream`] implementation that reads from a contiguous byte array.
+/// An input stream that reads from a borrowed span of bytes, without copying or allocating.
 ///
-/// This stream allows reading, skipping, and querying data from an in-memory buffer without
-/// performing any allocations or syscalls. This is primarily used for testing or for wrapping
-/// data that is already loaded in memory.
+/// `ByteArrayInputStream` does not own its data: it reads through a [`Span`] and keeps
+/// track of a position in it. It implements the full [`InputStream`],
+/// [`ZeroCopyInputStream`] and [`Seekable`] interfaces. [`Next`] returns views into the
+/// original memory, so line and delimiter helpers like `ReadLine` and `Split` never copy
+/// bytes until you ask them to.
+///
+/// `blockSize` caps the size of each chunk returned by [`Next`]. `0` (the default) means
+/// "no limit": the first [`Next`] returns everything that is left. Set a smaller block
+/// size when you want to test code paths that handle data split across chunks.
+///
+/// ## When to use
+/// * The bytes already live somewhere that outlives the stream: a static table, a
+///   memory-mapped file, a `std::vector` you hold on to, or a test fixture.
+/// * If the stream needs to own the bytes, for example because it is returned from a
+///   function or stored in a struct, use [`BufInputStream`].
+///
+/// ## Remarks
+/// * The data must stay alive and unchanged for as long as the stream, and any span
+///   returned by [`Next`], is used. Passing a [`Str`] that points at a temporary
+///   `String` leaves the stream dangling.
+/// * Seeking past the end is allowed. After that, [`Read`] returns `0` and [`Next`]
+///   returns an empty span.
+/// * Copying the stream copies the position, not the bytes. Both copies read the same
+///   memory independently.
 ///
 /// ## Example
 /// ```cpp
 /// #include <violet/IO/Experimental/Input/ByteArrayInputStream.h>
 ///
-/// using namespace violet;
-/// using namespace violet::io::experimental;
+/// using violet::io::experimental::ByteArrayInputStream;
 ///
-/// const UInt8 data[] = {1, 2, 3, 4, 5};
-/// ByteArrayInputStream stream(data);
+/// static constexpr violet::Str kConfig = "name = violet\nversion = 26.11\n";
 ///
-/// Array<UInt8, 2> buf;
-/// auto action = stream.Read(buf); // reads 2 bytes
+/// ByteArrayInputStream in(kConfig);
+/// while (true) {
+///     VIOLET_TRY(auto line, violet::io::experimental::ReadLine(in));
+///     if (line.empty()) {
+///         break;
+///     }
+///
+///     /* parse `line` */
+/// }
 /// ```
-struct VIOLET_API ByteArrayInputStream final: public InputStream {
-    /// Creates an empty byte array input stream.
-    VIOLET_IMPLICIT ByteArrayInputStream() noexcept = default;
+struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("current") ByteArrayInputStream final: public InputStream,
+                                                                                    public ZeroCopyInputStream,
+                                                                                    public Seekable {
+    /// Constructs a stream over `data`, starting at position `0`.
+    /// @param data      bytes to read; must outlive the stream.
+    /// @param blockSize largest chunk [`Next`] returns, or `0` for no limit.
+    VIOLET_IMPLICIT ByteArrayInputStream(Span<const UInt8> data, UInt blockSize = 0) noexcept
+        : n_data(data)
+        , n_blockSize(blockSize == 0 ? data.size() : blockSize)
+    {
+    }
 
-    /// Creates a byte array input stream from a contiguous buffer.
-    /// @param buf read-only span of bytes to read from.
-    VIOLET_IMPLICIT ByteArrayInputStream(Span<const UInt8> buf) noexcept;
+    /// Constructs a stream over the bytes of `text`, starting at position `0`.
+    /// @param text      text to read; the memory it points at must outlive the stream.
+    /// @param blockSize largest chunk [`Next`] returns, or `0` for no limit.
+    VIOLET_IMPLICIT ByteArrayInputStream(Str text, UInt blockSize = 0) noexcept
+        : ByteArrayInputStream({reinterpret_cast<const UInt8*>(text.data()), text.size()}, blockSize)
+    {
+    }
 
-    /// @inheritdoc violet::io::experimental::InputStream::Read(violet::Span<violet::UInt8>)
-    VIOLET_API auto Read(Span<UInt8> buf) noexcept -> Result<UInt> override;
+    NOELDOC_SEE("violet::io::experimental::InputStream::Read(violet::Span<const violet::UInt8>)")
+    [[nodiscard]] auto Read(Span<UInt8> buf) -> Result<UInt> override;
 
-    /// @inheritdoc violet::io::experimental::InputStream::Available()
-    [[nodiscard]] VIOLET_API auto Available() const noexcept -> Result<UInt> override;
+    NOELDOC_SEE("violet::io::experimental::InputStream::Skip(violet::UInt64)")
+    [[nodiscard]] auto Skip(UInt64 count) -> Result<UInt64> override;
 
-    /// @inheritdoc violet::io::experimental::InputStream::Skip(violet::UInt8)
-    VIOLET_API auto Skip(UInt bytes) noexcept -> Result<void> override;
+    NOELDOC_SEE("violet::io::experimental::ZeroCopyInputStream::Next()")
+    [[nodiscard]] auto Next() -> Result<Span<const UInt8>> override;
 
-    /// Resets the read position to the beginning of the buffer.
-    VIOLET_API void Reset() noexcept;
+    NOELDOC_SEE("violet::io::experimental::ZeroCopyInputStream::Backup(violet::UInt)")
+    void Backup(UInt count) override;
 
-    /// Returns the current read position within the buffer.
+    NOELDOC_SEE("violet::io::experimental::ZeroCopyInputStream::ByteCount()")
+    [[nodiscard]] auto ByteCount() const noexcept -> UInt64 override
+    {
+        return this->n_pos;
+    }
+
+    NOELDOC_SEE("violet::io::experimental::Seekable::Seek (violet::io::experimental::SeekFrom)")
+    [[nodiscard]] auto Seek(SeekFrom pos) -> Result<UInt64> override;
+
+    /// Returns the bytes that have not been consumed yet, from the current position to the
+    /// end. The position does not change.
     ///
-    /// This is the number of bytes already consumed from the beginning of the buffer.
-    [[nodiscard]] VIOLET_API auto Position() const noexcept -> UInt;
+    /// Returns an empty span if the position is at or past the end.
+    [[nodiscard]]
+    auto Remaining() const noexcept -> Span<const UInt8>
+    {
+        return this->n_pos >= this->n_data.size() ? Span<const UInt8>{} : this->n_data.subspan(this->n_pos);
+    }
 
-    /// Returns **true** if the stream has reached the end of the buffer.
-    [[nodiscard]] VIOLET_API auto EOS() const noexcept -> bool;
+    /// Points the stream at `data` and moves back to position `0`. The block size is kept.
+    ///
+    /// Any span previously returned by [`Next`] is no longer part of this stream, and
+    /// [`Backup`] cannot give back bytes from before the reset.
+    ///
+    /// @param data new bytes to read; must outlive the stream.
+    void Reset(Span<const UInt8> data) noexcept
+    {
+        this->n_data = data;
+        this->n_pos = 0;
+        this->n_lastNext = 0;
+    }
 
 private:
-    Span<const UInt8> n_buf;
+    Span<const UInt8> n_data;
+    UInt n_blockSize;
     UInt n_pos = 0;
+    UInt n_lastNext = 0;
 };
 
 } // namespace violet::io::experimental

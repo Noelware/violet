@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -21,95 +21,95 @@
 
 #pragma once
 
-#include <violet/IO/Error.h>
-#include <violet/Violet.h>
+#include <violet/IO/Experimental/Error.h>
 
 namespace violet::io::experimental {
 
-/// Abstract, byte-oriented input stream.
+/// A source of bytes that are read in order: a file, a socket, a pipe, or another stream that
+/// decodes or buffers one of those.
 ///
-/// The `InputStream` abstract class defines a minimal, synchronous interface
-/// for reading raw bytes from an underlying source (e.g. file, socket, memory buffer, etc.)
+/// An implementation only has to provide [`InputStream::Read`]; [`InputStream::Skip`] and
+/// [`InputStream::Available`] have defaults that are correct for every stream, which a stream
+/// overrides when it can do better.
 ///
-/// Implementations of **InputStream** are expected to:
-/// - Return the number of bytes actually read from [`InputStream::Read`], which may be less
-///   than the size of the provided buffer.
-/// - Returns `0` to indicate end-of-stream (EOF) in [`InputStream::Read`] when no more data
-///   is available.
-/// - Report errors exclusively though the [`io::Result`] interface.
+/// ## Reading
+/// [`InputStream::Read`] is the only primitive, and it's deliberately weak: one call may return
+/// fewer bytes than asked for, even when more are on the way. Unless one read is all you want,
+/// use the helpers that loop for you:
 ///
-/// @note This interface doesn't impose buffering semantics. Use the [`BufferedInputStream`]
-///       class to buffer input.
-struct VIOLET_API InputStream {
+/// - `ReadExact` to fill a buffer completely, failing if the stream ends first;
+/// - `ReadToEnd` and `ReadToString` to read everything that's left;
+/// - `Copy` to move everything into an [`OutputStream`].
+///
+/// ```cpp
+/// Array<UInt8, 4096> buf;
+/// while (true) {
+///     auto read = VIOLET_TRY(in.Read(buf));
+///     if (read == 0) {
+///         break; // end of stream
+///     }
+///
+///     process(Span{buf}.first(read));
+/// }
+/// ```
+///
+/// ## Related interfaces
+/// - [`ZeroCopyInputStream`] lends out the stream's own buffers instead of copying into yours,
+///   which line- and delimiter-based helpers need.
+/// - [`BufferedInputStream`] adds a buffer to any `InputStream`, which makes many small reads
+///   cheap and provides a [`ZeroCopyInputStream`].
+/// - [`Seekable`] is implemented by streams that can move their read position.
+///
+/// ## Implementing
+/// - A stream that may block (i.e. a socket) blocks in [`InputStream::Read`] until at least one
+///   byte is available or the stream ends, and never returns `0` just because nothing is ready.
+/// - After `Read` fails, the stream doesn't guarantee how many bytes it consumed; callers usually
+///   treat an error as fatal for the stream.
+/// - A stream isn't thread-safe unless it says it is.
+///
+/// `InputStream` is copyable and movable only through its subclasses (the operations are
+/// protected), so a stream can't be sliced by copying it through an `InputStream&`.
+struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("current") InputStream {
     virtual ~InputStream() = default;
 
-    /// Reads bytes from the stream into `buf` by attempting to read up to `buf.size()`
-    /// bytes.
+    /// Reads up to `buf.size()` bytes into the front of `buf` and returns how many were read.
     ///
-    /// On success, the number of bytes is returned or `0` to indicate EOF (end-of-stream).
-    /// On failure, returns a I/o-specific error.
-    virtual auto Read(Span<UInt8> buf) noexcept -> Result<UInt> = 0;
+    /// - Returns `0` only at end of stream, or when `buf` is empty. Every other read returns at
+    ///   least one byte, blocking until one is available if it has to.
+    /// - A short read is not an error and doesn't mean end of stream.
+    /// - Bytes of `buf` past the returned count are unspecified; the stream may have written to
+    ///   them.
+    ///
+    /// @param buf The buffer to read into.
+    [[nodiscard]]
+    virtual auto Read(Span<UInt8> buf) -> Result<UInt> = 0;
 
-    /// Queries the number of bytes that can be read without blocking.
+    /// Skips up to `count` bytes and returns how many were skipped, which is fewer than `count`
+    /// only at end of stream.
     ///
-    /// The returned value is a best-effort estimate of immediately available
-    /// bytes. It may be zero even if the stream has not reached EOF, and it may
-    /// change between calls.
+    /// The default reads into a scratch buffer and throws the bytes away, so it costs as much as
+    /// reading them. Streams that can skip without reading, like seekable and buffered streams,
+    /// override it.
     ///
-    /// On success, returns the number of bytes currently available for reading,
-    /// otherwise, on failure, returns an I/o-specific error.
-    [[nodiscard]] virtual auto Available() const noexcept -> Result<UInt> = 0;
+    /// @param count The maximum number of bytes to skip.
+    [[nodiscard]]
+    virtual auto Skip(UInt64 count) -> Result<UInt64>;
 
-    /// Skip (discard) `bytes` from the stream.
+    /// Returns a lower bound on the number of bytes that can be read right now without blocking.
     ///
-    /// This will advance the stream position up to `bytes` without copying into
-    /// userland storage.
-    ///
-    /// Implementations of **InputStream** may skip fewer bytes than requested.
-    ///
-    /// @param bytes max number of bytes to skip
-    /// @returns on success, `void`. on failure, an i/o-specific error.
-    virtual auto Skip(UInt bytes) noexcept -> Result<void> = 0;
+    /// - `0` means "none ready, or unknown". It is **not** end of stream; only [`InputStream::Read`]
+    ///   returning `0` means that. The default always returns `0`.
+    /// - It's a snapshot, so another reader or a growing file can change it immediately.
+    /// - Don't use it to size a buffer for "the rest of the stream". Use `ReadToEnd`.
+    [[nodiscard]]
+    virtual auto Available() -> Result<UInt64>
+    {
+        return 0;
+    }
+
+protected:
+    VIOLET_IMPLICIT_COPY_AND_MOVE(InputStream);
+    VIOLET_IMPLICIT InputStream() = default;
 };
-
-/// Reads the entire remaining contents of a stream into a string.
-///
-/// This will continuously reads from the `src` stream until end-of-stream (EOF)
-/// and appends data into a newly constructed [`String`].
-///
-/// This function is intended for convenience and may perform multiple reads
-/// internally. The stream is left positioned at EOF on success.
-///
-/// @tparam Stream A type derived from `InputStream`.
-/// @param src input stream to read from.
-/// @note no character encoding is assumed; bytes are copied verbatim.
-template<typename Stream, typename StringType = String>
-    requires(std::is_base_of_v<InputStream, std::remove_cvref_t<Stream>> && requires(StringType str) {
-        typename StringType::value_type;
-        typename StringType::size_type;
-
-        { str.reserve(std::declval<typename StringType::size_type>()) };
-        { str.append(std::declval<const String::value_type*>(), std::declval<typename StringType::size_type>()) };
-    } && !std::same_as<std::decay_t<StringType>, Str>)
-auto ReadToString(Stream& src) noexcept -> Result<String>
-{
-    StringType out;
-
-    if (auto available = src.Available(); available.Ok() && *available > 0) {
-        out.reserve(available.Value());
-    }
-
-    Array<UInt8, 4096> buf;
-    while (true) {
-        const UInt bytes = VIOLET_TRY(src.Read(buf));
-        if (bytes == 0) {
-            break;
-        }
-
-        out.append(reinterpret_cast<const char*>(buf.data()), bytes);
-    }
-
-    return out;
-}
 
 } // namespace violet::io::experimental

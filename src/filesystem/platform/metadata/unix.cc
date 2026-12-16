@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -93,7 +93,7 @@ auto statToMetadata(struct stat st) -> Metadata
 
 auto Metadata::For(FileDescriptor::value_type dirfd, PathRef path, SymlinkResolution resolution) -> io::Result<Metadata>
 {
-    struct stat st{ };
+    struct stat st{};
     if (path.Empty()) {
         // `AT_EMPTY_PATH` doesn't exist on macOS, just `fstat` on the directory
         if (::fstat(dirfd, &st) == -1) {
@@ -145,7 +145,7 @@ auto Metadata::For(FileDescriptor::value_type dirfd, PathRef path, SymlinkResolu
 
 auto Metadata::For(FileDescriptor::value_type fd) -> io::Result<Metadata>
 {
-    struct stat st{ };
+    struct stat st{};
     if (::fstat(fd, &st) < 0) {
         return Err(io::Error::OSError());
     }
@@ -189,7 +189,7 @@ auto Metadata::For(FileDescriptor::value_type fd) -> io::Result<Metadata>
 
 auto Metadata::For(PathRef path, SymlinkResolution resolution) -> io::Result<Metadata>
 {
-    struct stat st{ };
+    struct stat st{};
     if (resolution == SymlinkResolution::Follow) {
         if (path.WithCStr([&](CStr path) -> bool { return ::stat(path, &st) < 0; })) {
             return Err(io::Error::OSError());

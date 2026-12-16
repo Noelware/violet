@@ -1,5 +1,5 @@
 # 🌺💜 Violet: Extended C++ standard library
-# Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -19,6 +19,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+bazel_dep(name = "package_metadata", version = "0.0.15")
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "platforms", version = "1.1.0")
-bazel_dep(name = "rules_cc", version = "0.2.22")
+bazel_dep(name = "rules_cc", version = "0.2.30")

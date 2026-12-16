@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -107,7 +107,7 @@ auto Child::Wait() const -> io::Result<ExitStatus>
 
     auto pidfd = static_cast<Int32>(::syscall(SYS_pidfd_open, this->PID.Get(), 0));
     if (pidfd >= 0) {
-        struct pollfd pfd{ };
+        struct pollfd pfd{};
         pfd.fd = pidfd;
         pfd.events = POLLIN;
 

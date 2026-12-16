@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -180,13 +180,13 @@ struct VIOLET_API CancellationToken final {
     auto OnCancelled(Fun&& fun) const noexcept -> events::Emitter<CancellationRequestedEvent>::Guard
     {
         if (this->n_state == nullptr) {
-            return { };
+            return {};
         }
 
         auto callable = VIOLET_FWD(Fun, fun);
         if (this->RequestsCancellation()) {
-            std::invoke(callable, CancellationRequestedEvent{ });
-            return { };
+            std::invoke(callable, CancellationRequestedEvent{});
+            return {};
         }
 
         {
@@ -196,8 +196,8 @@ struct VIOLET_API CancellationToken final {
             }
         }
 
-        std::invoke(callable, CancellationRequestedEvent{ });
-        return { };
+        std::invoke(callable, CancellationRequestedEvent{});
+        return {};
     }
 
 private:

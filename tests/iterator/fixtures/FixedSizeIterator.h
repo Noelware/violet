@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -47,7 +47,7 @@ struct FixedSizeIterator final: public Iterator<FixedSizeIterator<T, N>> {
     [[nodiscard]] auto SizeHint() const noexcept -> violet::SizeHint
     {
         auto remaining = N - this->n_pos;
-        return { remaining, remaining };
+        return {remaining, remaining};
     }
 
 private:
@@ -94,11 +94,11 @@ struct DoubleEndedFixedSizeIterator final: public Iterator<DoubleEndedFixedSizeI
     [[nodiscard]] auto SizeHint() const noexcept -> violet::SizeHint
     {
         if (n_front >= n_end) {
-            return { 0, 0 };
+            return {0, 0};
         }
 
         auto remaining = this->n_end - this->n_front;
-        return { remaining, remaining };
+        return {remaining, remaining};
     }
 
 private:

@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -346,6 +346,13 @@ struct NOELDOC_EXPERIMENTAL_SINCE("26.11") HashSet final {
     [[nodiscard]] auto end() const noexcept -> const_iterator
     {
         return this->n_impl.end();
+    }
+
+    /// Returns **true** if `this` and `other` contain exactly the same elements.
+    template<typename H2, typename E2, typename A2>
+    auto operator==(const HashSet<T, H2, E2, A2>& other) const -> bool
+    {
+        return this->Size() == other.Size() && this->SubsetOf(other);
     }
 
 private:

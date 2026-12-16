@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -99,7 +99,7 @@ NOELDOC_SINCE("26.07") VIOLET_API auto ReadToBytes(R& reader) -> Result<Containe
     Container out;
     Array<UInt8, 1024> chunk{ };
     while (true) {
-        const UInt bytes = VIOLET_TRY(violet::io::Read(reader, chunk));
+        VIOLET_TRY(const UInt bytes, violet::io::Read(reader, chunk));
         if (bytes == 0) {
             break;
         }
@@ -132,7 +132,7 @@ VIOLET_API auto ReadToString(R& reader) -> Result<StringType>
 
     Array<UInt8, 4096> buf;
     while (true) {
-        const UInt bytes = VIOLET_TRY(violet::io::Read(reader, buf));
+        VIOLET_TRY(const UInt bytes, violet::io::Read(reader, buf));
         if (bytes == 0) {
             break;
         }

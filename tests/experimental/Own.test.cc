@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -111,6 +111,28 @@ struct Dog final: public Animal { // NOLINT(cppcoreguidelines-special-member-fun
     }
 
     ~Dog() override = default;
+};
+
+struct Left {
+    Int32 LeftValue = 1;
+};
+
+struct Right {
+    Int32 RightValue = 2;
+};
+
+struct LeftRight final: public Left, public Right { // NOLINT(cppcoreguidelines-special-member-functions)
+    Int32* Drops;
+
+    VIOLET_EXPLICIT LeftRight(Int32* drops)
+        : Drops(drops)
+    {
+    }
+
+    ~LeftRight()
+    {
+        ++*this->Drops;
+    }
 };
 
 } // namespace
@@ -631,4 +653,43 @@ TEST(Own, RvalueConstCastConsumesSource)
     EXPECT_EQ(*immut, 7);
     EXPECT_EQ(immut.StrongRefs(), 1U); // moved, not shared
     EXPECT_FALSE(mut); // source consumed
+}
+
+TEST(Own, DestroysThroughNonPrimaryBase)
+{
+    Int32 drops = 0;
+    {
+        Own<Right> owned = Own<Right>::New<LeftRight>(&drops);
+        ASSERT_TRUE(owned);
+        EXPECT_EQ(owned->RightValue, 2);
+    }
+
+    EXPECT_EQ(drops, 1);
+}
+
+TEST(Own, DestroysThroughNonPrimaryBaseWithDeleter)
+{
+    Int32 drops = 0;
+    {
+        Own<Right> owned(new LeftRight(&drops));
+        ASSERT_TRUE(owned);
+    }
+
+    EXPECT_EQ(drops, 1);
+}
+
+TEST(Own, AliasOutlivingOwnerDestroysOriginal)
+{
+    Int32 drops = 0;
+    Own<Int32> alias;
+    {
+        auto owner = Own<LeftRight>::New(&drops);
+        alias = Own<Int32>(owner, &owner->RightValue);
+    }
+
+    EXPECT_EQ(drops, 0);
+    EXPECT_EQ(*alias, 2);
+
+    alias = nullptr;
+    EXPECT_EQ(drops, 1);
 }

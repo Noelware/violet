@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -360,7 +360,7 @@ auto violet::filesystem::Metadata(PathRef path, bool followSymlinks) -> io::Resu
 auto violet::filesystem::CreateDirectory(PathRef path) -> io::Result<void>
 {
     if (path.Empty()) {
-        return VIOLET_IO_ERROR(InvalidInput, String, "directory path must not be empty");
+        return Err(VIOLET_IO_ERROR(InvalidInput, String, "directory path must not be empty"));
     }
 
     if (path.WithCStr([&](CStr path) -> bool { return ::mkdir(path, 0755) == -1; })) {
@@ -373,7 +373,7 @@ auto violet::filesystem::CreateDirectory(PathRef path) -> io::Result<void>
 auto violet::filesystem::CreateDirectories(PathRef path) -> io::Result<void>
 {
     if (path.Empty()) {
-        return VIOLET_IO_ERROR(InvalidInput, String, "directory path must not be empty");
+        return Err(VIOLET_IO_ERROR(InvalidInput, String, "directory path must not be empty"));
     }
 
     Str view = static_cast<Str>(path);
@@ -419,7 +419,7 @@ auto violet::filesystem::RemoveDirectory(PathRef path) -> io::Result<void>
 
 auto violet::filesystem::RemoveAllDirs(PathRef path) -> io::Result<void>
 {
-    auto iter = VIOLET_TRY(WalkDir(path));
+    VIOLET_TRY(auto iter, WalkDir(path));
     Vec<Path> dirs;
     for (auto result: iter) {
         if (result.Err()) {
@@ -525,7 +525,7 @@ auto violet::filesystem::Rename(PathRef old, PathRef newPath) -> io::Result<void
 
 auto violet::filesystem::Executable(PathRef path) -> io::Result<bool>
 {
-    auto mt = VIOLET_TRY(Metadata::For(path, SymlinkResolution::Follow));
+    VIOLET_TRY(auto mt, Metadata::For(path, SymlinkResolution::Follow));
     if (!mt.Type.File()) {
         return false;
     }

@@ -1,5 +1,5 @@
 # 🌺💜 Violet: Extended C++ standard library
-# Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -20,7 +20,10 @@
 # SOFTWARE.
 
 load("@bazel_skylib//rules:common_settings.bzl", "bool_flag", "string_flag")
-load(":flags.bzl", "BOOL_FLAGS", "STRING_FLAGS")
+load("//buildsystem/bazel/flags/internal:backwards_stl.bzl", "backwards_stl_defines")
+load("//buildsystem/bazel/flags/internal:io_compression.bzl", "io_compression_defines")
+load("//buildsystem/bazel/flags/internal:repeatable_string_list_flag.bzl", "repeatable_string_list_flag")
+load(":flags.bzl", "BOOL_FLAGS", "STRING_FLAGS", "STRING_LIST_FLAGS")
 
 [bool_flag(
     name = name,
@@ -61,5 +64,30 @@ config_setting(
     values = {
         "compilation_mode": "dbg",
     },
+    visibility = ["//:__subpackages__"],
+)
+
+[repeatable_string_list_flag(
+    name = name,
+    build_setting_default = map.get("default", []),
+) for (name, map) in STRING_LIST_FLAGS.items()]
+
+[config_setting(
+    name = "%s_%s" % (name, value),
+    flag_values = {
+        ("//buildsystem/bazel/flags:%s" % name): value,
+    },
+    visibility = ["//visibility:public"],
+) for name in STRING_LIST_FLAGS.keys() for value in STRING_LIST_FLAGS[name].get("values", [])]
+
+backwards_stl_defines(
+    name = "backwards_stl_defines",
+    known = STRING_LIST_FLAGS["backwards_stl"]["values"],
+    visibility = ["//:__subpackages__"],
+)
+
+io_compression_defines(
+    name = "io_compression_defines",
+    known = STRING_LIST_FLAGS["io_compression"]["values"],
     visibility = ["//:__subpackages__"],
 )

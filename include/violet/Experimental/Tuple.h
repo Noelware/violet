@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -27,13 +27,21 @@
 
 #include <functional>
 
-// TODO(@auguwu/Noel): add conversion operators from std::tuple <-> violet::Tuple
-#ifndef VIOLET_IMPLEMENT_BACKWARDS_STL_TUPLE
-#define VIOLET_IMPLEMENT_BACKWARDS_STL_TUPLE 0
+// ~> Bazel:   --@violet//violet/buildsystem/bazel/flags:backwards_stl=pair
+// ~> CMake:   -DVIOLET_BACKWARDS_STL_TUPLE=ON
+// ~> Meson:   -Dviolet_backwards_stl_TUPLE=true
+// ~> Foreign: -DVIOLET_FEATURE_BACKWARDS_STL_TUPLE=1 in `$CC` / `$CXX`
+// --------------------------------------------------------------------------------
+// This allows `violet::Result` to be fully compatible with `std::tuple` (C++11),
+// atleast with `violet::Result` <-> `std::tuple` but not be API compatible.
+#ifndef VIOLET_FEATURE_BACKWARDS_STL_TUPLE
+#define VIOLET_FEATURE_BACKWARDS_STL_TUPLE 0
 #endif
 
-#if VIOLET_IMPLEMENT_BACKWARDS_STL_TUPLE
+#if VIOLET_FEATURE(BACKWARDS_STL_TUPLE)
 #include <tuple>
+#else
+#include <utility>
 #endif
 
 namespace violet::experimental {

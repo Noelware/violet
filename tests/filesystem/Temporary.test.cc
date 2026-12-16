@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -71,7 +71,7 @@ TEST(TempFiles, CreationAndAutoDelete)
 {
     Path path;
     {
-        auto tmpfile = TempBuilder{ }.WithSuffix(".txt").MkFile();
+        auto tmpfile = TempBuilder{}.WithSuffix(".txt").MkFile();
         ASSERT_TRUE(tmpfile) << "failed to build temporary file: " << tmpfile.Error();
 
         auto file = tmpfile->Path();
@@ -83,7 +83,7 @@ TEST(TempFiles, CreationAndAutoDelete)
         ASSERT_TRUE(exists.Value()) << "path [" << path << "] doesn't exist?!";
 
         // Try to write to the file
-        Array<UInt8, 5> hello({ 'h', 'e', 'l', 'l', 'o' });
+        Array<UInt8, 5> hello({'h', 'e', 'l', 'l', 'o'});
         auto writeResult = tmpfile->File().Write(hello);
         ASSERT_TRUE(writeResult) << "failed to write `hello' to path [" << path << "]: " << writeResult.Error();
         EXPECT_EQ(writeResult.Value(), hello.size());
@@ -103,13 +103,13 @@ TEST(TempFiles, PersistMovesFileAndTransfersDescriptor)
     const Path dst = tmpdir->Path().Join("persisted.txt");
     Path srcPath;
     {
-        auto tmpfile = TempBuilder{ }.WithSuffix(".txt").MkFile();
+        auto tmpfile = TempBuilder{}.WithSuffix(".txt").MkFile();
         ASSERT_TRUE(tmpfile) << "failed to build temporary file: " << tmpfile.Error();
 
         ASSERT_TRUE(tmpfile->Path()) << "no path was registered";
         srcPath = tmpfile->Path().Value();
 
-        Array<UInt8, 5> hello({ 'h', 'e', 'l', 'l', 'o' });
+        Array<UInt8, 5> hello({'h', 'e', 'l', 'l', 'o'});
         auto wrote = tmpfile->File().Write(hello);
         ASSERT_TRUE(wrote) << "failed to write `hello': " << wrote.Error();
         ASSERT_TRUE(tmpfile->File().Flush());
@@ -122,7 +122,7 @@ TEST(TempFiles, PersistMovesFileAndTransfersDescriptor)
         // TempFile would still hold a valid fd aliased with `persisted`. Writing
         // through it would either succeed (corrupting `persisted`) or, after the
         // returned File is destroyed, would double-close.
-        Array<UInt8, 3> bad({ 'b', 'a', 'd' });
+        Array<UInt8, 3> bad({'b', 'a', 'd'});
         auto leak = tmpfile->File().Write(bad);
         EXPECT_FALSE(leak) << "TempFile retained the descriptor after Persist (double-close hazard)";
     }
@@ -138,7 +138,7 @@ TEST(TempFiles, PersistMovesFileAndTransfersDescriptor)
     auto reader = OpenOptions().Read().Open(dst);
     ASSERT_TRUE(reader) << "failed to open persisted file: " << reader.Error();
 
-    Array<UInt8, 5> buf{ };
+    Array<UInt8, 5> buf{};
     auto num = reader->Read(buf);
     ASSERT_TRUE(num) << "failed to read back: " << num.Error();
     EXPECT_EQ(num.Value(), buf.size());
@@ -153,7 +153,7 @@ TEST(TempFiles, PersistFailsOnAlreadyPersistedHandle)
     const Path first = tmpdir->Path().Join("first.txt");
     const Path second = tmpdir->Path().Join("second.txt");
 
-    auto tmpfile = TempBuilder{ }.MkFile();
+    auto tmpfile = TempBuilder{}.MkFile();
     ASSERT_TRUE(tmpfile);
 
     ASSERT_TRUE(tmpfile->Persist(first));

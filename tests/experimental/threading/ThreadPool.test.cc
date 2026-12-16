@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -163,8 +163,7 @@ TEST(ThreadPool, DynamicSpawnsUpToMax)
 
 TEST(ThreadPool, DynamicRetiresIdleWorkers)
 {
-    auto pool
-        = ThreadPool<>::Builder().WithMaxThreads(2).WithKeepAlive(chrono::Duration::Milliseconds(20)).Build();
+    auto pool = ThreadPool<>::Builder().WithMaxThreads(2).WithKeepAlive(chrono::Duration::Milliseconds(20)).Build();
     ASSERT_TRUE(pool) << pool.Error();
 
     auto first = pool->Submit([]() -> void { });

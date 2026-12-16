@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -40,10 +40,10 @@ auto Clock::System() noexcept -> Clock&
 
 auto SystemClock::Now() const -> Instant
 {
-    return { std::chrono::steady_clock::now() };
+    return {std::chrono::steady_clock::now()};
 }
 
 auto SystemClock::WallNow() const -> TimePoint
 {
-    return { std::chrono::system_clock::now() };
+    return {std::chrono::system_clock::now()};
 }

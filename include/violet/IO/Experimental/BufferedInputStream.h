@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -22,66 +22,131 @@
 #pragma once
 
 #include <violet/IO/Experimental/InputStream.h>
-#include <violet/Violet.h>
+#include <violet/IO/Experimental/Seekable.h>
+#include <violet/IO/Experimental/StreamHandle.h>
+#include <violet/IO/Experimental/ZeroCopyInputStream.h>
 
 namespace violet::io::experimental {
 
-/// A buffered wrapper around an [`InputStream`].
+/// Adds a read buffer to any [`InputStream`], and lends that buffer out as a
+/// [`ZeroCopyInputStream`].
 ///
-/// This stream reduces the number of calls to the underlying stream by maintaining
-/// an internal buffer. Reads are satisfied from this buffer whenever possible, refilling it
-/// from the source stream as needed.
+/// Each refill pulls up to [`BufferedInputStream::Capacity`] bytes from the source in a single
+/// [`InputStream::Read`]. Later reads are served from memory until the buffer runs out. That
+/// makes many small reads cheap. It also gives any `InputStream` the zero-copy interface that
+/// line- and delimiter-based helpers (`ReadLine`, `ReadUntil`, `Lines`, `Split`, ...) need.
 ///
-/// This is particularly useful when the wrapped stream performs expensive syscalls like
-/// file descriptors, sockets, pipes, etc where amortizing reads improves performance.
+/// The source is held in a [`StreamHandle`]. Pass an lvalue to borrow it (the source must then
+/// outlive the `BufferedInputStream`), or an rvalue or `ptr::Unique` to hand over ownership.
 ///
-/// ## Examples
+/// ## Remarks
+/// - Once the source is wrapped, don't read from it directly. Bytes already sitting in the
+///   buffer would be skipped over, and the source's position wouldn't match
+///   [`BufferedInputStream::ByteCount`].
+/// - [`BufferedInputStream::Seek`] needs a source that is also [`Seekable`]. If it isn't, `Seek`
+///   fails with [`io::ErrorKind::Unsupported`].
+/// - Not thread-safe.
+///
+/// ## Example
 /// ```cpp
 /// #include <violet/IO/Experimental/BufferedInputStream.h>
-/// #include <violet/IO/Experimental/Input/FileInputStream.h>
+/// #include <violet/IO/Experimental/Input/StdinInputStream.h>
 ///
 /// using namespace violet::io::experimental;
-/// using namespace violet;
 ///
-/// FileInputStream file("data.bin");
-/// BufferedInputStream buffered(file);
+/// StdinInputStream stdin;
+/// BufferedInputStream in(stdin); // borrows `stdin`
 ///
-/// UInt8 buf[1024];
-/// auto action = buffered.Read(buf);
+/// for (auto line: in.Lines()) {
+///     auto text = VIOLET_TRY(line);
+///     process(text);
+/// }
 /// ```
-///
-/// ## Thread Safety
-/// This type is NOT thread-safe. External synchronization is required if used
-/// from multiple threads.
-struct VIOLET_API BufferedInputStream final: public InputStream {
-    /// Constructs a new buffered stream that wraps over `src`.
+struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("current") BufferedInputStream final: public InputStream,
+                                                                                   public ZeroCopyInputStream,
+                                                                                   public Seekable {
+    /// The buffer size used when none is given: 8 KiB.
+    static constexpr UInt kDefaultCapacity = 8192;
+
+    VIOLET_IMPLICIT_MOVE(BufferedInputStream);
+    VIOLET_DISALLOW_COPY(BufferedInputStream);
+
+    /// Wraps `source` with a buffer of `capacity` bytes.
     ///
-    /// @param src underlying input stream
-    /// @param bufSize size of the internal buffer in bytes, defaults to `8192`
-    template<typename Stream>
-        requires(std::is_base_of_v<InputStream, std::remove_cvref_t<Stream>>)
-    VIOLET_IMPLICIT BufferedInputStream(Stream&& src, UInt bufSize = 8192) noexcept
-        : n_src(std::make_shared<std::remove_cvref_t<Stream>>(VIOLET_FWD(Stream, src)))
-        , n_buf(bufSize)
+    /// The buffer is allocated on the first refill, not here.
+    ///
+    /// @param source The stream to read from. It is borrowed or owned depending on how the
+    ///               [`StreamHandle`] was built.
+    /// @param capacity The most bytes one refill asks the source for. It must not be `0`.
+    VIOLET_EXPLICIT BufferedInputStream(StreamHandle<InputStream> source, UInt capacity = kDefaultCapacity)
+        : n_source(VIOLET_MOVE(source))
+        , n_capacity(std::max<UInt>(capacity, 1))
     {
     }
 
-    /// @inheritdoc violet::io::experimental::InputStream::Read(violet::Span<violet::UInt8>)
-    VIOLET_API auto Read(Span<UInt8> buf) noexcept -> Result<UInt> override;
+    /// Destroys the buffer, and the source too if this stream owns it. Bytes left in the buffer
+    /// are discarded.
+    ~BufferedInputStream() override;
 
-    /// @inheritdoc violet::io::experimental::InputStream::Available()
-    [[nodiscard]] VIOLET_API auto Available() const noexcept -> Result<UInt> override;
+    NOELDOC_SEE("violet::io::experimental::InputStream::Read(violet::Span<violet::UInt8>)")
+    [[nodiscard]] auto Read(Span<UInt8> buf) -> Result<UInt> override;
 
-    /// @inheritdoc violet::io::experimental::InputStream::Skip(violet::UInt8)
-    VIOLET_API auto Skip(UInt bytes) noexcept -> Result<void> override;
+    NOELDOC_SEE("violet::io::experimental::InputStream::Skip(violet::UInt64)")
+    [[nodiscard]] auto Skip(UInt64 count) -> Result<UInt64> override;
+
+    NOELDOC_SEE("violet::io::experimental::ZeroCopyInputStream::Next()")
+    [[nodiscard]] auto Next() -> Result<Span<const UInt8>> override;
+
+    NOELDOC_SEE("violet::io::experimental::ZeroCopyInputStream::ByteCount()")
+    [[nodiscard]] auto ByteCount() const noexcept -> UInt64 override
+    {
+        return this->n_consumed;
+    }
+
+    NOELDOC_SEE("violet::io::experimental::ZeroCopyInputStream::Backup(violet::UInt)")
+    void Backup(UInt count) override;
+
+    NOELDOC_SEE("violet::io::experimental::ZeroCopyInputStream::NextOwned(violet::UInt)")
+    [[nodiscard]] auto NextOwned(UInt max = static_cast<UInt>(-1)) -> Result<violet::experimental::Buf> override;
+
+    NOELDOC_SEE("violet::io::experimental::Seekable::Seek(violet::io::experimental::SeekFrom)")
+    [[nodiscard]] auto Seek(SeekFrom pos) -> violet::io::experimental::Result<violet::UInt64> override;
+
+    /// Returns the bytes that are buffered but not read yet, without consuming them or touching
+    /// the source.
+    ///
+    /// The span is empty when the buffer is used up. It is invalidated by any non-`const` call.
+    [[nodiscard]]
+    auto Buffer() const noexcept -> Span<const UInt8>;
+
+    /// Returns the buffer size given at construction: the most bytes one refill asks the
+    /// source for.
+    [[nodiscard]]
+    auto Capacity() const noexcept -> UInt
+    {
+        return this->n_capacity;
+    }
+
+    /// Returns the wrapped stream.
+    ///
+    /// ## Remarks
+    /// Reading from it directly skips the bytes that are already buffered. See the type-level
+    /// remarks.
+    [[nodiscard]]
+    auto Source() const noexcept -> InputStream&
+    {
+        return *this->n_source;
+    }
 
 private:
-    violet::SharedPtr<InputStream> n_src;
-    Vec<UInt8> n_buf;
-    UInt n_pos = 0;
-    UInt n_end = 0;
+    auto refill() -> Result<void>;
 
-    void doRefill() noexcept;
+    StreamHandle<InputStream> n_source;
+    violet::experimental::Bytes n_buf; ///< the last refill; `[n_pos, Size())` is unread
+    UInt n_capacity;
+    UInt n_pos = 0;
+    UInt n_lastNext = 0; ///< size of the last chunk from `Next()`, for `Backup` checks
+    UInt64 n_consumed = 0; ///< bytes handed out through `Read`, `Next` or `Skip`
 };
 
 } // namespace violet::io::experimental

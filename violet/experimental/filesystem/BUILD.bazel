@@ -1,0 +1,340 @@
+# 🌺💜 Violet: Extended C++ standard library
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+load("//buildsystem/bazel:cc.bzl", "violet_cc_library", "violet_cc_test")
+
+package(
+    default_visibility = ["//visibility:public"],
+)
+
+violet_cc_library(
+    name = "file_type",
+    hdrs = ["//include/violet/Experimental/Filesystem:FileType.h"],
+    deps = ["//violet"],
+)
+
+violet_cc_library(
+    name = "permissions",
+    hdrs = ["//include/violet/Experimental/Filesystem:Permissions.h"],
+    deps = [
+        "//violet",
+        "//violet/experimental/filesystem/unix:mode",
+    ],
+)
+
+violet_cc_library(
+    name = "metadata",
+    srcs = select({
+        "@platforms//os:linux": [
+            "//src/experimental/filesystem/unix:Metadata.cc",
+            "//src/experimental/filesystem/unix/linux:Metadata.cc",
+        ],
+        "@platforms//os:macos": [
+            "//src/experimental/filesystem/unix:Metadata.cc",
+            "//src/experimental/filesystem/unix/macos:Metadata.cc",
+        ],
+        "//conditions:default": [],
+    }),
+    hdrs = ["//include/violet/Experimental/Filesystem:Metadata.h"],
+    deps = [
+        ":file_type",
+        ":permissions",
+        "//violet/experimental/filesystem/unix:internals",
+        "//violet/experimental/time:time_point",
+        "//violet/filesystem:metadata",
+        "//violet/filesystem:path",
+        "//violet/io/experimental:descriptor",
+        "//violet/io/experimental:error",
+    ],
+)
+
+violet_cc_library(
+    name = "open_options",
+    hdrs = ["//include/violet/Experimental/Filesystem:OpenOptions.h"],
+    deps = [
+        "//violet/io/experimental:error",
+        "//violet/support:bitflags",
+    ],
+)
+
+violet_cc_library(
+    name = "file_attribute",
+    hdrs = ["//include/violet/Experimental/Filesystem:FileAttribute.h"],
+    deps = [
+        "//violet/experimental/language:cast",
+        "//violet/io/experimental:error",
+    ],
+)
+
+violet_cc_library(
+    name = "xattr",
+    srcs = select({
+        "@platforms//os:linux": [
+            "//src/experimental/filesystem/unix:XAttr.cc",
+            "//src/experimental/filesystem/unix/linux:XAttr.cc",
+        ],
+        "@platforms//os:macos": [
+            "//src/experimental/filesystem/unix:XAttr.cc",
+            "//src/experimental/filesystem/unix/macos:XAttr.cc",
+        ],
+        "//conditions:default": [],
+    }),
+    hdrs = ["//include/violet/Experimental/Filesystem/Extensions:XAttr.h"],
+    deps = [
+        "//violet:iterator",
+        "//violet/experimental:pair",
+        "//violet/experimental:unique",
+        "//violet/experimental/filesystem/unix:internals",
+        "//violet/io/experimental:descriptor",
+        "//violet/io/experimental:error",
+    ],
+)
+
+violet_cc_library(
+    name = "file",
+    srcs = ["//src/experimental/filesystem:File.cc"],
+    hdrs = ["//include/violet/Experimental/Filesystem:File.h"],
+    deps = [
+        ":metadata",
+        "//violet/experimental/language:cast",
+        "//violet/experimental/time:time_point",
+        "//violet/io/experimental:input_stream",
+        "//violet/io/experimental:output_stream",
+        "//violet/io/experimental:seekable",
+    ],
+)
+
+violet_cc_library(
+    name = "dir",
+    srcs = ["//src/experimental/filesystem:Dir.cc"],
+    hdrs = ["//include/violet/Experimental/Filesystem:Dir.h"],
+    deps = [
+        ":file_attribute",
+        ":file_type",
+        ":metadata",
+        "//violet:iterator",
+        "//violet/container:optional",
+        "//violet/experimental:pair",
+        "//violet/experimental:unique",
+        "//violet/experimental/language:cast",
+        "//violet/filesystem:path",
+        "//violet/io/experimental:error",
+    ],
+)
+
+violet_cc_library(
+    name = "file_store",
+    hdrs = ["//include/violet/Experimental/Filesystem:FileStore.h"],
+    deps = [
+        "//violet:iterator",
+        "//violet/experimental/language:cast",
+        "//violet/filesystem:path",
+        "//violet/io/experimental:descriptor",
+        "//violet/io/experimental:error",
+    ],
+)
+
+violet_cc_library(
+    name = "file_system",
+    srcs = ["//src/experimental/filesystem:FileSystem.cc"] + select({
+        "@platforms//os:linux": ["//src/experimental/filesystem/unix:RootDirectories.cc"],
+        "@platforms//os:macos": ["//src/experimental/filesystem/unix:RootDirectories.cc"],
+        "//conditions:default": [],
+    }),
+    hdrs = ["//include/violet/Experimental/Filesystem:FileSystem.h"],
+    deps = [
+        ":dir",
+        ":file",
+        ":file_attribute",
+        ":metadata",
+        ":open_options",
+        "//violet/experimental/language:cast",
+        "//violet/filesystem:path",
+        "//violet/io/experimental:error",
+        "//violet/support:bitflags",
+    ],
+)
+
+violet_cc_library(
+    name = "file_system_provider",
+    hdrs = ["//include/violet/Experimental/Filesystem:FileSystemProvider.h"],
+    deps = [
+        "//violet/experimental:own",
+        "//violet/experimental/collections:hash_map",
+        "//violet/filesystem:path",
+        "//violet/io/experimental:error",
+    ],
+)
+
+violet_cc_library(
+    name = "file_systems",
+    srcs = ["//src/experimental/filesystem:FileSystems.cc"],
+    hdrs = ["//include/violet/Experimental/Filesystem:FileSystems.h"],
+    deps = [
+        ":file_system_provider",
+        "//violet/experimental:mutex",
+        "//violet/experimental:unique",
+        "//violet/experimental/filesystem/os:file_system",
+        "//violet/filesystem:path",
+        "//violet/io/experimental:error",
+    ],
+)
+
+violet_cc_library(
+    name = "temporary",
+    srcs = ["//src/experimental/filesystem:Temporary.cc"] + select({
+        "@platforms//os:linux": [
+            "//src/experimental/filesystem/unix:Temporary.cc",
+            "//src/experimental/filesystem/unix/linux:Temporary.cc",
+        ],
+        "@platforms//os:macos": [
+            "//src/experimental/filesystem/unix:Temporary.cc",
+            "//src/experimental/filesystem/unix/macos:Temporary.cc",
+        ],
+        "//conditions:default": [],
+    }),
+    hdrs = ["//include/violet/Experimental/Filesystem:Temporary.h"],
+    deps = [
+        ":dir",
+        ":file",
+        ":file_system",
+        ":file_systems",
+        ":open_options",
+        ":permissions",
+        "//violet/experimental/filesystem/os:file",
+        "//violet/experimental/filesystem/os:file_system",
+        "//violet/experimental/filesystem/unix:internals",
+        "//violet/experimental/filesystem/unix:permission",
+        "//violet/filesystem:path",
+        "//violet/io/experimental:error",
+    ],
+)
+
+violet_cc_library(
+    name = "filesystem",
+    srcs = ["//src/experimental/filesystem:Filesystem.cc"],
+    hdrs = ["//include/violet/Experimental:Filesystem.h"],
+    deps = [
+        ":dir",
+        ":file",
+        ":file_attribute",
+        ":file_store",
+        ":file_system",
+        ":file_system_provider",
+        ":file_systems",
+        ":file_type",
+        ":metadata",
+        ":open_options",
+        ":permissions",
+        ":temporary",
+        "//violet/experimental/filesystem/os:dir",
+        "//violet/experimental/filesystem/os:file",
+        "//violet/experimental/filesystem/os:file_store",
+        "//violet/experimental/filesystem/os:file_system",
+        "//violet/filesystem:path",
+    ],
+)
+
+violet_cc_test(
+    name = "filesystem_test",
+    srcs = ["//tests/experimental/filesystem:Filesystem.test.cc"],
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        ":filesystem",
+        "//violet/io/experimental:io",
+    ],
+)
+
+violet_cc_test(
+    name = "temporary_test",
+    srcs = ["//tests/experimental/filesystem:Temporary.test.cc"],
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        ":filesystem",
+        "//violet/io/experimental:io",
+    ],
+)
+
+violet_cc_test(
+    name = "dir_test",
+    srcs = ["//tests/experimental/filesystem:Dir.test.cc"],
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        ":filesystem",
+        "//violet/experimental/collections:hash_set",
+        "//violet/io/experimental:io",
+    ],
+)
+
+violet_cc_test(
+    name = "file_test",
+    srcs = ["//tests/experimental/filesystem:File.test.cc"],
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        ":filesystem",
+        "//violet/io/experimental:io",
+    ],
+)
+
+violet_cc_test(
+    name = "file_systems_test",
+    srcs = ["//tests/experimental/filesystem:FileSystems.test.cc"],
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        ":filesystem",
+        "//violet/io/experimental:io",
+    ],
+)
+
+violet_cc_test(
+    name = "xattr_test",
+    srcs = ["//tests/experimental/filesystem:XAttr.test.cc"],
+    target_compatible_with = select({
+        "@platforms//os:linux": [],
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [
+        ":filesystem",
+        ":xattr",
+        "//violet/io/experimental:io",
+    ],
+)

@@ -1,5 +1,5 @@
 # 🌺💜 Violet: Extended C++ standard library
-# Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -36,19 +36,19 @@ def violet_cc_library(
 
     return cc_library(
         name = name,
-        deps = ["//:include_hack"] + deps,
+        deps = deps + ["//:include_hack", "//buildsystem/bazel/flags:backwards_stl_defines"],
         copts = copts + other_copts + sanitizer["copts"],
         linkopts = linkopts + sanitizer["linkopts"],
-        includes = ["includes"],
-        local_defines = local_defines + select({
-            "//buildsystem/bazel/flags:dbg_build": ["VIOLET_NO_ASSERT_SUBSCRIPT"],
-            "//conditions:default": [],
-        }) + ["VIOLET_BUILDING"],
+        includes = ["include"],
+        local_defines = ["VIOLET_BUILDING"] + local_defines,
         defines = defines + other_defines + [
             "VIOLET_BUILDSYSTEM_BAZEL",
             ("VIOLET_VERSION=%d" % encode_as_int()),
             ("VIOLET_DEVBUILD=%d" % (1 if DEVBUILD else 0)),
-        ],
+        ] + select({
+            "//buildsystem/bazel/flags:abseil_enabled": ["VIOLET_FEATURE_ABSEIL=1"],
+            "//conditions:default": [],
+        }),
         **kwargs
     )
 

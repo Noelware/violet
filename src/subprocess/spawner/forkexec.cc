@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -78,10 +78,10 @@ void setupFileDescriptor(Int32 pipe, Int32 target, const Stdio& config, bool rea
 
 auto violet::subprocess::detail::SpawnAsForkExec(Command& command) -> io::Result<Child>
 {
-    Int32 stdinPipes[2] = { -1, -1 };
-    Int32 stdoutPipes[2] = { -1, -1 };
-    Int32 stderrPipes[2] = { -1, -1 };
-    Int32 errPipe[2] = { -1, -1 };
+    Int32 stdinPipes[2] = {-1, -1};
+    Int32 stdoutPipes[2] = {-1, -1};
+    Int32 stderrPipes[2] = {-1, -1};
+    Int32 errPipe[2] = {-1, -1};
 
     if (command.n_impl->n_stdin.Piped() && !command.n_impl->n_stdin.PipedIntoFile()) {
         if (!detail::MakePipes(stdinPipes)) {

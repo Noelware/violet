@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -58,14 +58,15 @@ namespace {
 
 auto writeFile(PathRef path, Span<const UInt8> contents) -> violet::io::Result<void>
 {
-    auto file = File::Open(path, OpenOptions{ }.CreateNew().Write());
+    auto file = File::Open(path, OpenOptions{}.CreateNew().Write());
     if (file.Err()) {
         return Err(VIOLET_MOVE(file.Error()));
     }
 
     UInt total = 0;
     while (total < contents.size()) {
-        total += VIOLET_TRY(file->Write(contents.subspan(total)));
+        VIOLET_TRY(const UInt count, file->Write(contents.subspan(total)));
+        total += count;
     }
 
     return file->Flush();
@@ -79,7 +80,7 @@ auto symlinkAt(PathRef target, PathRef path) -> violet::io::Result<void>
                 return Err(violet::io::Error::OSError());
             }
 
-            return { };
+            return {};
         });
     });
 }
@@ -92,7 +93,7 @@ auto hardlinkAt(PathRef target, PathRef path) -> violet::io::Result<void>
                 return Err(violet::io::Error::OSError());
             }
 
-            return { };
+            return {};
         });
     });
 }
@@ -100,19 +101,19 @@ auto hardlinkAt(PathRef target, PathRef path) -> violet::io::Result<void>
 template<UInt N>
 inline auto toBytes(const char (&str)[N]) -> Span<const UInt8>
 {
-    return { reinterpret_cast<const UInt8*>(str), N - 1 };
+    return {reinterpret_cast<const UInt8*>(str), N - 1};
 }
 
 inline auto toBytes(Str str) -> Span<const UInt8>
 {
-    return { reinterpret_cast<const UInt8*>(str.data()), str.size() };
+    return {reinterpret_cast<const UInt8*>(str.data()), str.size()};
 }
 
 } // namespace
 
 auto Layout::New() -> io::Result<Layout>
 {
-    auto tmpdir = VIOLET_TRY(TempBuilder{ }.WithPrefix("violet-fs-").MkDir());
+    VIOLET_TRY(auto tmpdir, TempBuilder{}.WithPrefix("violet-fs-").MkDir());
     const auto& root = tmpdir.Path();
 
     const Path atxt = root.Join("a.txt");
@@ -133,13 +134,13 @@ auto Layout::New() -> io::Result<Layout>
 
     VIOLET_TRY_VOID(writeFile(atxt, toBytes("hello")));
 
-    Array<UInt8, 1024> filler{ };
+    Array<UInt8, 1024> filler{};
     filler.fill(static_cast<UInt8>(0xAB));
-    VIOLET_TRY_VOID(writeFile(bbin, { filler.data(), filler.size() }));
+    VIOLET_TRY_VOID(writeFile(bbin, {filler.data(), filler.size()}));
 
     VIOLET_TRY_VOID(writeFile(nestedC, toBytes("cee")));
     VIOLET_TRY_VOID(writeFile(nestedLoveLetter, toBytes(kLoveLetter)));
-    VIOLET_TRY_VOID(writeFile(nestedDeeperD, Span<const UInt8>{ }));
+    VIOLET_TRY_VOID(writeFile(nestedDeeperD, Span<const UInt8>{}));
     VIOLET_TRY_VOID(symlinkAt("a.txt", linkToA));
     VIOLET_TRY_VOID(symlinkAt("does-not-exist", dangling));
     VIOLET_TRY_VOID(hardlinkAt(atxt, hardlinkToA));

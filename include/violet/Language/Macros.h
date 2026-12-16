@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -941,7 +941,7 @@
  *
  * Deletes the default constructor.
  */
-#define VIOLET_DISALLOW_CONSTRUCTOR(Type) VIOLET_IMPLICIT Type() noexcept = delete;
+#define VIOLET_DISALLOW_CONSTRUCTOR(Type) VIOLET_IMPLICIT Type() noexcept = delete
 
 /**
  * @macro VIOLET_DISALLOW_CONSTEXPR_CONSTRUCTOR
@@ -950,7 +950,7 @@
  *
  * Deletes the default constructor with `constexpr` qualification.
  */
-#define VIOLET_DISALLOW_CONSTEXPR_CONSTRUCTOR(Type) constexpr VIOLET_IMPLICIT Type() noexcept = delete;
+#define VIOLET_DISALLOW_CONSTEXPR_CONSTRUCTOR(Type) constexpr VIOLET_IMPLICIT Type() noexcept = delete
 
 /**
  * @macro VIOLET_DISALLOW_COPY
@@ -961,7 +961,7 @@
  */
 #define VIOLET_DISALLOW_COPY(Type)                                                                                     \
     VIOLET_IMPLICIT Type(const Type&) noexcept = delete;                                                               \
-    auto operator=(const Type&) noexcept -> Type& = delete;
+    auto operator=(const Type&) noexcept -> Type& = delete
 
 /**
  * @macro VIOLET_DISALLOW_COPY_SINCE
@@ -974,7 +974,7 @@
  */
 #define VIOLET_DISALLOW_COPY_SINCE(Since, Type)                                                                        \
     NOELDOC_SINCE(Since) VIOLET_IMPLICIT Type(const Type&) noexcept = delete;                                          \
-    NOELDOC_SINCE(Since) auto operator=(const Type&) noexcept -> Type& = delete;
+    NOELDOC_SINCE(Since) auto operator=(const Type&) noexcept -> Type& = delete
 
 /**
  * @macro VIOLET_DISALLOW_MOVE
@@ -984,8 +984,8 @@
  * Deletes the move constructor and move assignment operator.
  */
 #define VIOLET_DISALLOW_MOVE(Type)                                                                                     \
-    VIOLET_IMPLICIT Type(Type&&) noexcept = delete;                                                                    \
-    auto operator=(Type&&) noexcept -> Type& = delete;
+    VIOLET_DISALLOW_MOVE_CONSTRUCTOR(Type);                                                                            \
+    VIOLET_DISALLOW_MOVE_ASSIGNMENT(Type)
 
 /**
  * @macro VIOLET_DISALLOW_COPY_AND_MOVE
@@ -995,7 +995,7 @@
  * Deletes copy and move constructors and assignment operators.
  */
 #define VIOLET_DISALLOW_COPY_AND_MOVE(Type)                                                                            \
-    VIOLET_DISALLOW_COPY(Type)                                                                                         \
+    VIOLET_DISALLOW_COPY(Type);                                                                                        \
     VIOLET_DISALLOW_MOVE(Type)
 
 /**
@@ -1008,7 +1008,7 @@
  */
 #define VIOLET_DISALLOW_CONSTEXPR_COPY(Type)                                                                           \
     constexpr VIOLET_IMPLICIT Type(const Type&) noexcept = delete;                                                     \
-    constexpr auto operator=(const Type&) noexcept -> Type& = delete;
+    constexpr auto operator=(const Type&) noexcept -> Type& = delete
 
 /**
  * @macro VIOLET_DISALLOW_CONSTEXPR_MOVE
@@ -1019,8 +1019,8 @@
  * qualification.
  */
 #define VIOLET_DISALLOW_CONSTEXPR_MOVE(Type)                                                                           \
-    constexpr VIOLET_IMPLICIT Type(Type&&) noexcept = delete;                                                          \
-    constexpr auto operator=(Type&&) noexcept -> Type& = delete;
+    constexpr VIOLET_DISALLOW_MOVE_CONSTRUCTOR(Type);                                                                  \
+    constexpr VIOLET_DISALLOW_MOVE_ASSIGNMENT(Type)
 
 /**
  * @macro VIOLET_DISALLOW_CONSTEXPR_COPY_AND_MOVE
@@ -1043,7 +1043,7 @@
  */
 #define VIOLET_IMPLICIT_COPY(Type)                                                                                     \
     VIOLET_IMPLICIT Type(const Type&) noexcept = default;                                                              \
-    auto operator=(const Type&) noexcept -> Type& = default;
+    auto operator=(const Type&) noexcept -> Type& = default
 
 /**
  * @macro VIOLET_IMPLICIT_MOVE
@@ -1053,8 +1053,8 @@
  * Defaults the move constructor and move assignment operator.
  */
 #define VIOLET_IMPLICIT_MOVE(Type)                                                                                     \
-    VIOLET_IMPLICIT Type(Type&&) noexcept = default;                                                                   \
-    auto operator=(Type&&) noexcept -> Type& = default;
+    VIOLET_IMPLICIT_MOVE_CONSTRUCTOR(Type);                                                                            \
+    VIOLET_IMPLICIT_MOVE_ASSIGNMENT(Type)
 
 /**
  * @macro VIOLET_IMPLICIT_COPY_AND_MOVE
@@ -1064,7 +1064,7 @@
  * Defaults copy and move constructors and assignment operators.
  */
 #define VIOLET_IMPLICIT_COPY_AND_MOVE(Type)                                                                            \
-    VIOLET_IMPLICIT_COPY(Type)                                                                                         \
+    VIOLET_IMPLICIT_COPY(Type);                                                                                        \
     VIOLET_IMPLICIT_MOVE(Type)
 
 /**
@@ -1077,7 +1077,7 @@
  */
 #define VIOLET_IMPLICIT_CONSTEXPR_COPY(Type)                                                                           \
     constexpr VIOLET_IMPLICIT Type(const Type&) noexcept = default;                                                    \
-    constexpr auto operator=(const Type&) noexcept -> Type& = default;
+    constexpr auto operator=(const Type&) noexcept -> Type& = default
 
 /**
  * @macro VIOLET_IMPLICIT_CONSTEXPR_MOVE
@@ -1088,8 +1088,8 @@
  * qualification.
  */
 #define VIOLET_IMPLICIT_CONSTEXPR_MOVE(Type)                                                                           \
-    constexpr VIOLET_IMPLICIT Type(Type&&) noexcept = default;                                                         \
-    constexpr auto operator=(Type&&) noexcept -> Type& = default;
+    constexpr VIOLET_IMPLICIT_MOVE_CONSTRUCTOR(Type);                                                                  \
+    constexpr VIOLET_IMPLICIT_MOVE_ASSIGNMENT(Type)
 
 /**
  * @macro VIOLET_IMPLICIT_CONSTEXPR_COPY_AND_MOVE
@@ -1100,7 +1100,7 @@
  * qualification.
  */
 #define VIOLET_IMPLICIT_CONSTEXPR_COPY_AND_MOVE(Type)                                                                  \
-    VIOLET_IMPLICIT_CONSTEXPR_COPY(Type)                                                                               \
+    VIOLET_IMPLICIT_CONSTEXPR_COPY(Type);                                                                              \
     VIOLET_IMPLICIT_CONSTEXPR_MOVE(Type)
 
 /**
@@ -1330,7 +1330,7 @@
  *
  * Adds a cross-reference ("see also") annotation for the noeldoc tool.
  */
-#define NOELDOC_SEE(ref) __noeldoc_annotate__("see:" ref)
+#define NOELDOC_SEE(ref) __noeldoc_annotate__("see(" ref ")")
 
 /**
  * @macro NOELDOC_HIDE
@@ -1532,4 +1532,45 @@
 #define VIOLET_NO_INLINE __declspec(noinline)
 #else
 #define VIOLET_NO_INLINE
+#endif
+
+/**
+ * @macro VIOLET_IMPLICIT_MOVE_CONSTRUCTOR
+ * @param Type
+ * @since current
+ */
+#define VIOLET_IMPLICIT_MOVE_CONSTRUCTOR(Type) VIOLET_IMPLICIT Type(Type&&) noexcept = default
+
+/**
+ * @macro VIOLET_IMPLICIT_MOVE_ASSIGNMENT
+ * @param Type
+ * @since current
+ */
+#define VIOLET_IMPLICIT_MOVE_ASSIGNMENT(Type) auto operator=(Type&&) noexcept -> Type& = default
+
+/**
+ * @macro VIOLET_DISALLOW_MOVE_ASSIGNMENT
+ * @param Type
+ * @since current
+ */
+#define VIOLET_DISALLOW_MOVE_CONSTRUCTOR(Type) VIOLET_IMPLICIT Type(Type&&) noexcept = delete
+
+/**
+ * @macro VIOLET_DISALLOW_MOVE_ASSIGNMENT
+ * @param Type
+ * @since current
+ */
+#define VIOLET_DISALLOW_MOVE_ASSIGNMENT(Type) auto operator=(Type&&) noexcept -> Type& = delete
+
+/**
+ * @macro VIOLET_COMPILER_BARRIER
+ * @param ptr
+ * @since current
+ */
+#if VIOLET_COMPILER(GCC) || VIOLET_COMPILER(CLANG)
+#define VIOLET_COMPILER_BARRIER(ptr) __asm__ __volatile__("" : : "r"(ptr) : "memory")
+#elif VIOLET_COMPILER(MSVC)
+#define VIOLET_COMPILER_BARRIER(ptr) (static_cast<void>(ptr), _ReadWriteBarrier())
+#else
+#define VIOLET_COMPILER_BARRIER(ptr) static_cast<void>(ptr)
 #endif

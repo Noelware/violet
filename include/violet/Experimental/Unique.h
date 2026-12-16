@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -265,17 +265,17 @@ struct NOELDOC_EXPERIMENTAL_SINCE("26.11") Unique final {
     }
 
 private:
-    using deleter_fn = void(void*, Deleter&);
+    using deleter_fn = void(T*, Deleter&);
 
-    static void DestroyViaDeleter(void* ptr, Deleter& deleter)
+    static void DestroyViaDeleter(T* ptr, Deleter& deleter)
     {
-        std::invoke(deleter, static_cast<T*>(ptr));
+        std::invoke(deleter, ptr);
     }
 
     template<typename U>
-    static void DestroyViaNew(void* me, Deleter&)
+    static void DestroyViaNew(T* ptr, Deleter&)
     {
-        delete static_cast<U*>(me);
+        delete static_cast<std::add_const_t<U>*>(ptr);
     }
 
     void destroy()

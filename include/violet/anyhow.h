@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -102,7 +102,7 @@ struct VIOLET_API NOELDOC_SINCE("26.03.04") Error final {
     {
         node_t* next = std::exchange(this->n_node, nullptr);
 
-        Error error{ };
+        Error error{};
         error.n_node = node_t::New(VIOLET_MOVE(object), loc, next);
         return error;
     }
@@ -188,8 +188,7 @@ private:
 
                     std::destroy_at(ptr);
                     ::operator delete(ptr);
-                }
-            };
+                }};
 
             node->VTable = __vtable_for_object;
             return node;

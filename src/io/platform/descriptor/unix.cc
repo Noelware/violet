@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -130,13 +130,13 @@ auto FileDescriptor::Flush() const noexcept -> io::Result<void>
         // For now, it is ok to ignore `EINVAL` since this means
         // that the file descriptor wasn't a valid one (i.e, `STDOUT_FILENO`)
         if (errno == EINVAL) {
-            return { };
+            return {};
         }
 
         return Err(Error::OSError());
     }
 
-    return { };
+    return {};
 }
 
 FileDescriptor::operator bool() const noexcept

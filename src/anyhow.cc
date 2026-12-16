@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -42,9 +42,9 @@ Error::node_t::node_t() noexcept
 
 Error::node_t::node_t(node_t&& other) noexcept
     : Object(std::exchange(other.Object, nullptr))
-    , VTable(std::exchange(other.VTable, { }))
+    , VTable(std::exchange(other.VTable, {}))
     , Size(std::exchange(other.Size, 0))
-    , Location(std::exchange(other.Location, { }))
+    , Location(std::exchange(other.Location, {}))
     , Next(std::exchange(other.Next, nullptr))
 
 #if VIOLET_FEATURE(RTTI)
@@ -62,9 +62,9 @@ auto Error::node_t::operator=(node_t&& other) noexcept -> node_t&
 
         delete this->Next;
 
-        this->Location = std::exchange(other.Location, { });
+        this->Location = std::exchange(other.Location, {});
         this->Object = std::exchange(other.Object, nullptr);
-        this->VTable = std::exchange(other.VTable, { });
+        this->VTable = std::exchange(other.VTable, {});
         this->Size = std::exchange(other.Size, 0);
         this->Next = std::exchange(other.Next, nullptr);
 
@@ -194,7 +194,7 @@ constexpr auto kRedBold = Style::RGB<91, 0, 0>().Bold();
 void Error::Print() const noexcept
 {
     auto colors = violet::terminal::ColoursEnabled(terminal::StreamSource::Stderr);
-    auto window = violet::terminal::QueryWindowInfo().UnwrapOr({ .Columns = 80, .Rows = 0 });
+    auto window = violet::terminal::QueryWindowInfo().UnwrapOr<terminal::Window>({.Columns = 80, .Rows = 0});
     PrintErrln(
         "{:━^{}}", colors ? violet::terminal::Styled(" Error: ", kRedBold).Paint() : " Error: ", window.Columns + 25);
 
@@ -217,7 +217,7 @@ void Error::Print() const noexcept
                 node->Location.Column);
         } else {
             PrintErr("    ~> #");
-            eprintColoured(colors, Style{ }.Bold(), "{}", index - 1);
+            eprintColoured(colors, Style{}.Bold(), "{}", index - 1);
 
             PrintErrln(": {}", node->VTable.Message(node->Object));
         }

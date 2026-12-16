@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -63,16 +63,22 @@ struct VIOLET_API NOELDOC_SINCE("26.05.06") Info final {
 using Hook = void (*)(const Info&);
 
 /// Installs Violet's default panic hook.
-VIOLET_API NOELDOC_SINCE("26.05.06") void InstallDefaultPanicHook() noexcept;
+VIOLET_API
+NOELDOC_SINCE("26.05.06")
+void InstallDefaultPanicHook() noexcept;
 
 /// Sets a global panic hook. Returns the previously installed hook (or nullptr if
 /// none was ever installed).
 ///
 /// This is not thread-safe. Call once during initialization.
-VIOLET_API NOELDOC_SINCE("26.05.06") auto SetHook(Hook hook) noexcept -> Hook;
+VIOLET_API
+NOELDOC_SINCE("26.05.06")
+auto SetHook(Hook hook) noexcept -> Hook;
 
 /// Set the global panic strategy.
-VIOLET_API NOELDOC_SINCE("26.05.06") void SetStrategy(Strategy strategy) noexcept;
+VIOLET_API
+NOELDOC_SINCE("26.05.06")
+void SetStrategy(Strategy strategy) noexcept;
 
 } // namespace violet::panic
 

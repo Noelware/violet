@@ -1,5 +1,5 @@
 # 🌺💜 Violet: Extended C++ standard library
-# Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -28,10 +28,6 @@ package(
 violet_cc_library(
     name = "hash_map",
     hdrs = ["//include/violet/Experimental/Collections:HashMap.h"],
-    defines = select({
-        "//buildsystem/bazel/flags:abseil_enabled": ["VIOLET_FEATURE_ABSEIL"],
-        "//conditions:default": [],
-    }),
     deps = [
         "//violet/container:optional",
         "//violet/experimental:oneof",
@@ -55,10 +51,6 @@ violet_cc_test(
 violet_cc_library(
     name = "hash_set",
     hdrs = ["//include/violet/Experimental/Collections:HashSet.h"],
-    defines = select({
-        "//buildsystem/bazel/flags:abseil_enabled": ["VIOLET_FEATURE_ABSEIL"],
-        "//conditions:default": [],
-    }),
     deps = [
         "//violet:iterator",
         "//violet/container:optional",

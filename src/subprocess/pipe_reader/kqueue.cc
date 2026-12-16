@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -62,7 +62,7 @@ struct KqueuePipeReader final: public PipeReader {
             return Err(Error::OSError());
         }
 
-        struct kevent event{ };
+        struct kevent event{};
         EV_SET(&event, fd, EVFILT_READ, EV_ADD | EV_CLEAR, 0, 0, nullptr);
         if (::kevent(this->n_kqueueFD, &event, 1, nullptr, 0, nullptr) < 0) {
             return Err(Error::OSError());
@@ -77,7 +77,7 @@ struct KqueuePipeReader final: public PipeReader {
             return Err(Error::OSError());
         }
 
-        return { };
+        return {};
     }
 
     [[nodiscard]] auto CaptureAll() const -> violet::io::Result<Vec<UInt8>> override
@@ -89,7 +89,7 @@ struct KqueuePipeReader final: public PipeReader {
 
         Array<UInt8, 4096> chunk;
         while (true) {
-            struct kevent event{ };
+            struct kevent event{};
             Int32 nev = ::kevent(this->n_kqueueFD, nullptr, 0, &event, 1, nullptr);
             if (nev < 0) {
                 if (errno == EINTR) {

@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -281,14 +281,12 @@ auto parseColorSpec(Str spec) -> anyhow::Result<terminal::RGB>
     if (trimmed.front() == '#') {
         auto hex = trimmed.substr(1);
         if (hex.size() == 6) {
-            const auto [redHi, redLo]
-                = std::make_pair(VIOLET_TRY(parseHexDigit(hex[0])), VIOLET_TRY(parseHexDigit(hex[1])));
-
-            const auto [greenHi, greenLo]
-                = std::make_pair(VIOLET_TRY(parseHexDigit(hex[2])), VIOLET_TRY(parseHexDigit(hex[3])));
-
-            const auto [blueHi, blueLo]
-                = std::make_pair(VIOLET_TRY(parseHexDigit(hex[4])), VIOLET_TRY(parseHexDigit(hex[5])));
+            VIOLET_TRY(const auto redHi, parseHexDigit(hex[0]));
+            VIOLET_TRY(const auto redLo, parseHexDigit(hex[1]));
+            VIOLET_TRY(const auto greenHi, parseHexDigit(hex[2]));
+            VIOLET_TRY(const auto greenLo, parseHexDigit(hex[3]));
+            VIOLET_TRY(const auto blueHi, parseHexDigit(hex[4]));
+            VIOLET_TRY(const auto blueLo, parseHexDigit(hex[5]));
 
             return terminal::RGB(
                 // clang-format off
@@ -300,9 +298,9 @@ auto parseColorSpec(Str spec) -> anyhow::Result<terminal::RGB>
         }
 
         if (hex.size() == 3) {
-            const auto red = VIOLET_TRY(parseHexDigit(hex[0]));
-            const auto green = VIOLET_TRY(parseHexDigit(hex[1]));
-            const auto blue = VIOLET_TRY(parseHexDigit(hex[2]));
+            VIOLET_TRY(const auto red, parseHexDigit(hex[0]));
+            VIOLET_TRY(const auto green, parseHexDigit(hex[1]));
+            VIOLET_TRY(const auto blue, parseHexDigit(hex[2]));
 
             return terminal::RGB(
                 // clang-format off
@@ -413,7 +411,7 @@ auto validateColorSpecs(const pattern::ParsedPattern& parsed) -> anyhow::Result<
         }
 
         auto spec = segment.Directive->Specification(parsed.Pattern);
-        VIOLET_TRY(parseColorSpec(spec));
+        VIOLET_TRY_VOID(parseColorSpec(spec));
     }
 
     return {};
@@ -442,7 +440,7 @@ auto Pattern::Parse(Str input) -> anyhow::Result<Pattern>
 
 auto Pattern::Parse(Str input, Config config) -> anyhow::Result<Pattern>
 {
-    auto parsed = VIOLET_TRY(pattern::Parse(input));
+    VIOLET_TRY(auto parsed, pattern::Parse(input));
     VIOLET_TRY_VOID(validateColorSpecs(parsed));
 
     Optional<pattern::ParsedPattern> prefix;

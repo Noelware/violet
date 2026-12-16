@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -29,8 +29,8 @@
 
 auto violet::filesystem::Copy(PathRef src, PathRef dst) -> io::Result<UInt64>
 {
-    auto in = VIOLET_TRY(File::Open(src, OpenOptions{ }.Read()));
-    auto mt = VIOLET_TRY(in.Metadata());
+    VIOLET_TRY(auto in, File::Open(src, OpenOptions{}.Read()));
+    VIOLET_TRY(auto mt, in.Metadata());
 
     // Use `clonefile(2)` (ref: https://www.manpagez.com/man/2/clonefile/) is the fast-path
     // on macOS, analogous to Linux's `copy_file_range(2)`. It creates a Copy-on-Write clone
@@ -38,8 +38,9 @@ auto violet::filesystem::Copy(PathRef src, PathRef dst) -> io::Result<UInt64>
     // will report `ENOTSUP`, cross-device copies will report `EXDEV`, and an existing
     // destination will report `EEXIST`. In those cases, we fallthrough to a userspace
     // read/write loop instead.
-    const bool cloned = src.WithCStr(
-        [&](CStr src) -> bool { return dst.WithCStr([&](CStr dst) -> bool { return ::clonefile(src, dst, 0) == 0; }); });
+    const bool cloned = src.WithCStr([&](CStr src) -> bool {
+        return dst.WithCStr([&](CStr dst) -> bool { return ::clonefile(src, dst, 0) == 0; });
+    });
 
     if (cloned) {
         return mt.Size;
@@ -49,20 +50,21 @@ auto violet::filesystem::Copy(PathRef src, PathRef dst) -> io::Result<UInt64>
         return Err(io::Error::OSError());
     }
 
-    auto out = VIOLET_TRY(File::Open(dst, OpenOptions{ }.Create().Write().Truncate().Mode(mt.Permissions.Mode())));
+    VIOLET_TRY(auto out, File::Open(dst, OpenOptions{}.Create().Write().Truncate().Mode(mt.Permissions.Mode())));
     UInt64 total = 0;
 
     constexpr static auto kBufSize = 1 << 16; // 64KiB
-    Array<UInt8, kBufSize> buf{ };
+    Array<UInt8, kBufSize> buf{};
     while (true) {
-        UInt read = VIOLET_TRY(in.Read(buf));
+        VIOLET_TRY(UInt read, in.Read(buf));
         if (read == 0) {
             break;
         }
 
         UInt written = 0;
         while (written < read) {
-            written += VIOLET_TRY(out.Write({ buf.data() + written, read - written }));
+            VIOLET_TRY(const UInt count, out.Write({buf.data() + written, read - written}));
+            written += count;
         }
 
         total += read;

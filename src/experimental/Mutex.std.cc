@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -26,9 +26,7 @@
 #include <violet/Experimental/Mutex.h>
 #include <violet/Experimental/Time/Duration.h>
 
-using violet::experimental::Condvar;
-using violet::experimental::Mutex;
-using violet::experimental::MutexLock;
+namespace violet::experimental {
 
 void Mutex::Lock()
 {
@@ -102,3 +100,35 @@ auto Condvar::WaitWithTimeout(Mutex* mux, chrono::Duration dur) -> bool
 {
     return this->WaitWithTimeout(mux, dur.Cast<std::chrono::nanoseconds>());
 }
+
+void SharedMutex::Lock()
+{
+    this->n_mux.lock();
+}
+
+void SharedMutex::Unlock()
+{
+    this->n_mux.unlock();
+}
+
+auto SharedMutex::TryLock() -> bool
+{
+    return this->n_mux.try_lock();
+}
+
+void SharedMutex::LockShared()
+{
+    this->n_mux.lock_shared();
+}
+
+void SharedMutex::UnlockShared()
+{
+    this->n_mux.unlock_shared();
+}
+
+auto SharedMutex::TryLockShared() -> bool
+{
+    return this->n_mux.try_lock_shared();
+}
+
+} // namespace violet::experimental

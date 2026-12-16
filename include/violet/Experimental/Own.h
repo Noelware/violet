@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -105,7 +105,7 @@ struct ablock {
     std::atomic<UInt> Strong = 0;
     std::atomic<UInt> Weak = 0;
 
-    void (*Destruct)(void* me, void* data) = nullptr;
+    void (*Destruct)(void* me) = nullptr;
     void (*Deallocate)(void* blk) = nullptr;
 };
 
@@ -116,6 +116,7 @@ struct ablock {
 template<typename Delete>
 struct dblock final: public ablock {
     VIOLET_NO_UNIQUE_ADDRESS Delete Deleter;
+    void* Pointer = nullptr;
 
     template<typename D>
     VIOLET_EXPLICIT dblock(D&& deleter)
@@ -269,10 +270,12 @@ struct NOELDOC_EXPERIMENTAL_SINCE("26.06.05") Own final {
         auto* blk = new own_internal::dblock<Deleter>(VIOLET_FWD(Deleter, deleter));
         blk->Strong.store(1, std::memory_order_relaxed);
         blk->Weak.store(0, std::memory_order_relaxed);
-        blk->Destruct = [](void* me, void* data) -> void {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+        blk->Pointer = const_cast<void*>(static_cast<const volatile void*>(data));
+        blk->Destruct = [](void* me) -> void {
             auto* self = static_cast<own_internal::dblock<Deleter>*>(me);
-            if (data != nullptr) {
-                self->Deleter(static_cast<U*>(data));
+            if (self->Pointer != nullptr) {
+                self->Deleter(static_cast<U*>(self->Pointer));
             }
         };
 
@@ -498,7 +501,7 @@ struct NOELDOC_EXPERIMENTAL_SINCE("26.06.05") Own final {
         block->Allocator = alloc;
 
         if constexpr (!std::is_trivially_destructible_v<U>) {
-            block->Destruct = [](void* /*me*/, void* data) -> void { static_cast<U*>(data)->~U(); };
+            block->Destruct = [](void* me) -> void { std::destroy_at(static_cast<blk*>(me)->Data()); };
         } else {
             block->Destruct = nullptr;
         }
@@ -713,18 +716,7 @@ struct NOELDOC_EXPERIMENTAL_SINCE("26.06.05") Own final {
         if (this->n_blk != nullptr) {
             if (this->n_blk->Strong.fetch_sub(1, std::memory_order_acq_rel) == 1) {
                 if (this->n_blk->Destruct != nullptr) {
-                    if constexpr (std::is_const_v<T> || std::is_volatile_v<T>) {
-                        // SAFETY: This is only used in `Own<const T>`/`Own<volatile T>`, which
-                        // is produced most likely by `ConstCast` but the `Destruct` vtable function
-                        // erases its argument to `void*`. The captured
-                        // destructor was bound to the unqualified type, so stripping `const`
-                        // here is sound.
-                        this->n_blk->Destruct(
-                            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
-                            this->n_blk, const_cast<void*>(static_cast<const volatile void*>(this->n_data)));
-                    } else {
-                        this->n_blk->Destruct(this->n_blk, this->n_data);
-                    }
+                    this->n_blk->Destruct(this->n_blk);
                 }
 
                 if (this->n_blk->Weak.load(std::memory_order_acquire) == 0) {

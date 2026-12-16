@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -27,7 +27,7 @@ using namespace violet::io; // NOLINT(google-build-using-namespace)
 
 TEST(Reads, AFullRead)
 {
-    Vec<UInt8> data = { 'H', 'e', 'l', 'l', 'o' };
+    Vec<UInt8> data = {'H', 'e', 'l', 'l', 'o'};
     Array<UInt8, 5> buf;
     auto result = io::Read(data, buf);
 
@@ -42,18 +42,18 @@ TEST(Reads, AFullRead)
 
 TEST(Reads, Partial)
 {
-    Vec<UInt8> data = { 'A', 'B', 'C' };
+    Vec<UInt8> data = {'A', 'B', 'C'};
     Vec<UInt8> buf(5, 0);
     auto result = io::Read(data, buf);
 
     ASSERT_TRUE(result);
     EXPECT_EQ(result.Value(), 3);
-    EXPECT_EQ(buf, Vec<UInt8>({ 'A', 'B', 'C', 0, 0 }));
+    EXPECT_EQ(buf, Vec<UInt8>({'A', 'B', 'C', 0, 0}));
 }
 
 TEST(Reads, ReadToString)
 {
-    Vec<UInt8> data = { 'H', 'e', 'l', 'l', 'o' };
+    Vec<UInt8> data = {'H', 'e', 'l', 'l', 'o'};
     auto result = io::ReadToString(data);
 
     ASSERT_TRUE(result);

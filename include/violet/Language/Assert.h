@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -29,7 +29,6 @@
 #include <violet/SourceLocation.h>
 
 #include <iostream>
-#include <source_location>
 #include <string>
 
 namespace violet::internals {
@@ -50,7 +49,7 @@ NOELDOC_HIDE VIOLET_COLD inline void FailAssertion(const char* conditionString, 
  * @param condition The expression to evaluate.
  * @param message A string literal or expression describing the failure.
  *
- * Asserts that @p condition is true. If the assertion fails, prints the
+ * Asserts that `condition` is true. If the assertion fails, prints the
  * stringified condition, the provided message, and the source location to
  * `stderr`, then aborts. Active in all build configurations.
  *
@@ -69,7 +68,7 @@ NOELDOC_HIDE VIOLET_COLD inline void FailAssertion(const char* conditionString, 
  * @since 26.04.04
  * @param condition The expression to evaluate.
  *
- * Asserts that @p condition is true with a default failure message
+ * Asserts that `condition` is true with a default failure message
  * (`"assertion failed"`). Active in all build configurations.
  *
  * @see VIOLET_ASSERT
@@ -90,7 +89,7 @@ NOELDOC_HIDE VIOLET_COLD inline void FailAssertion(const char* conditionString, 
  * @param fmt A `std::format`-compatible format string.
  * @param ... Arguments to the format string.
  *
- * Asserts that @p condition is true. On failure, formats the message via
+ * Asserts that `condition` is true. On failure, formats the message via
  * `std::format` before passing it to the assertion handler. Active in all
  * build configurations.
  *

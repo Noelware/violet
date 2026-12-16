@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -166,8 +166,7 @@ auto ThreadPool<std::dynamic_extent>::Submit(ptr::Unique<Runnable> task) -> io::
         }
 
         this->n_core->Queue.push_back(VIOLET_MOVE(task));
-        needsWorker = this->n_core->Queue.size() > this->n_core->IdleWorkers
-            && this->n_core->Live < this->n_core->Max;
+        needsWorker = this->n_core->Queue.size() > this->n_core->IdleWorkers && this->n_core->Live < this->n_core->Max;
     }
 
     this->n_core->WorkAvailability.Signal();

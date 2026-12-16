@@ -1,5 +1,5 @@
 # 🌺💜 Violet: Extended C++ standard library
-# Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -142,5 +142,41 @@ This can be set to `"none"` to build an independent version of a pipe reader in 
 you really need it.
 """,
         "values": ["platform-dependent", "kqueue", "epoll", "iouring", "windows", "none"],
+    },
+}
+
+STRING_LIST_FLAGS = {
+    "backwards_stl": {
+        "default": [],
+        "doc": """\
+Which `violet` types are allowed C++ STL interoperability (constructors, conversions).
+
+* `optional`:    `violet::Optional`             <-> `std::optional`
+* `expected`:    `violet::Result`               <-> `std::expected` (requires C++23)
+* `absl_status`: `violet::Result`               <-> `absl::StatusOr`
+* `pair`:        `violet::experimental::Pair`   <-> `std::pair`
+* `tuple`:       `violet::experimental::Tuple`  <-> `std::tuple`
+""",
+        "values": ["optional", "expected", "absl_status", "pair", "tuple"],
+    },
+    "io_compression": {
+        "default": [],
+        "doc": """\
+Which compression backends to build into `violet/IO/Experimental/Compression.h`.
+
+Each value links in the matching third-party library and defines `VIOLET_FEATURE_IO_COMPRESSION_<NAME>=1`.
+That define enables the backend's `New*Encoder`/`New*Decoder` factories. Backends that aren't listed are
+left out completely, along with their declarations. Pass several values separated by commas, for example
+`--@violet//buildsystem/bazel/flags:io_compression=zstd,zlib`.
+
+* `zstd`:   Zstandard (RFC 8878) via `zstd`; enables `NewZstdEncoder` and `NewZstdDecoder`.
+* `zlib`:   DEFLATE in gzip, zlib, or raw framing (RFC 1950-1952) via `zlib`; enables `NewZlibEncoder`,
+            `NewZlibDecoder`, `NewGzipEncoder`, and `NewGzipDecoder`.
+* `brotli`: Brotli (RFC 7932) via `brotli`; enables `NewBrotliEncoder` and `NewBrotliDecoder`.
+
+The default is empty: no backend is built. The `Codec` interface in `violet/IO/Experimental/Compression/Codec.h`
+is always available, so you can supply your own codecs.
+""",
+        "values": ["zstd", "zlib", "brotli"],
     },
 }

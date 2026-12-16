@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -210,34 +210,34 @@ auto violet::terminal::ColourLevel(StreamSource source) noexcept -> ColorLevel
 {
     UInt level = 0;
     if (auto forced = getForceColorLevel(); forced > 0) {
-        return { .SupportsBasic = forced >= 1, .Supports256Bit = forced >= 2, .Supports16M = forced >= 3 };
+        return {.SupportsBasic = forced >= 1, .Supports256Bit = forced >= 2, .Supports16M = forced >= 3};
     }
 
     if (isNoColour() || violet::sys::GetEnv(kTerm) == Some<String>("dumb") || !terminal::IsTTY(source)) {
-        return { };
+        return {};
     }
 
     if (violet::sys::GetEnv(kColorTerm).HasValueAnd(checkColorterm16m)
         || violet::sys::GetEnv(kTerm).HasValueAnd(checkTerm16m)
         || violet::sys::GetEnv(kTermProgram) == Some<String>("iTerm.app")) {
         level = 3;
-        return { .SupportsBasic = level >= 1, .Supports256Bit = level >= 2, .Supports16M = level >= 3 };
+        return {.SupportsBasic = level >= 1, .Supports256Bit = level >= 2, .Supports16M = level >= 3};
     }
 
     if (violet::sys::GetEnv(kTermProgram) == Some<String>("Apple_Terminal")
         || violet::sys::GetEnv(kTerm).HasValueAnd(check256BitColor)) {
         level = 2;
-        return { .SupportsBasic = level >= 1, .Supports256Bit = level >= 2, .Supports16M = level >= 3 };
+        return {.SupportsBasic = level >= 1, .Supports256Bit = level >= 2, .Supports16M = level >= 3};
     }
 
     if (violet::sys::GetEnv(kTerm).HasValueAnd(checkPlatformANSIColor)
         || violet::sys::GetEnv("CLICOLOR").MapOr(false, [](const String& val) -> bool { return val != "0"; })
         || violet::sys::ContinuousIntegration()) {
         level = 1;
-        return { .SupportsBasic = level >= 1, .Supports256Bit = level >= 2, .Supports16M = level >= 3 };
+        return {.SupportsBasic = level >= 1, .Supports256Bit = level >= 2, .Supports16M = level >= 3};
     }
 
-    return { .SupportsBasic = level >= 1, .Supports256Bit = level >= 2, .Supports16M = level >= 3 };
+    return {.SupportsBasic = level >= 1, .Supports256Bit = level >= 2, .Supports16M = level >= 3};
 }
 
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)

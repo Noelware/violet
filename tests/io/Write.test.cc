@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -28,7 +28,7 @@ using namespace violet::io; // NOLINT(google-build-using-namespace)
 TEST(Writes, StringWriteFull)
 {
     String str;
-    auto result = io::Write(str, Vec<UInt8>({ 'H', 'e', 'l', 'l', 'o' }));
+    auto result = io::Write(str, Vec<UInt8>({'H', 'e', 'l', 'l', 'o'}));
 
     ASSERT_TRUE(result);
     EXPECT_EQ(result.Value(), 5);
@@ -48,18 +48,18 @@ TEST(Writes, StringWriteEmpty)
 TEST(Writes, VecWriteFull)
 {
     Vec<UInt8> data;
-    auto result = io::Write(data, Vec<UInt8>({ 'D', 'a', 't', 'a' }));
+    auto result = io::Write(data, Vec<UInt8>({'D', 'a', 't', 'a'}));
 
     ASSERT_TRUE(result);
     EXPECT_EQ(result.Value(), 4);
-    EXPECT_EQ(data, Vec<UInt8>({ 'D', 'a', 't', 'a' }));
+    EXPECT_EQ(data, Vec<UInt8>({'D', 'a', 't', 'a'}));
 }
 
 TEST(Writes, VecMultipleWrites)
 {
     Vec<UInt8> data;
-    Vec<UInt8> buf1{ 'A', 'B' };
-    Vec<UInt8> buf2{ 'C', 'D', 'E' };
+    Vec<UInt8> buf1{'A', 'B'};
+    Vec<UInt8> buf2{'C', 'D', 'E'};
 
     auto r1 = Write(data, buf1);
     auto r2 = Write(data, buf2);
@@ -68,5 +68,5 @@ TEST(Writes, VecMultipleWrites)
     ASSERT_TRUE(r2);
     EXPECT_EQ(r1.Value(), 2);
     EXPECT_EQ(r2.Value(), 3);
-    EXPECT_EQ(data, Vec<UInt8>({ 'A', 'B', 'C', 'D', 'E' }));
+    EXPECT_EQ(data, Vec<UInt8>({'A', 'B', 'C', 'D', 'E'}));
 }

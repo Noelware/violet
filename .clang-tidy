@@ -1,5 +1,5 @@
 # 🌺💜 Violet: Extended C++ standard library
-# Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -43,7 +43,8 @@ Checks: >
   -cppcoreguidelines-pro-type-reinterpret-cast,
   -cppcoreguidelines-pro-type-union-access, -cppcoreguidelines-no-malloc, -google-build-using-namespace,
   -google-readability-namespace-comments, -cppcoreguidelines-avoid-non-const-global-variables,
-  -readability-trailing-comma, -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access
+  -readability-trailing-comma, -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -google-default-arguments, -misc-multiple-inheritance
 
 CheckOptions:
   cppcoreguidelines-pro-bounds-avoid-unchecked-container-access.ExcludeClasses: "::std::map;::std::unordered_map;::std::flat_map;::violet::experimental::HashMap"

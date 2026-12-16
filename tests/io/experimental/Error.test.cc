@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -97,7 +97,7 @@ TEST(Error, CapturesTheCallSite)
     const Error error(ErrorKind::TimedOut);
 
     EXPECT_EQ(error.Location().Line, line);
-    EXPECT_TRUE(contains(String(error.Location().File), "Error.test.cc")) << error.Location().File;
+    EXPECT_TRUE(contains(error.Location().File, "Error.test.cc")) << error.Location().File;
 }
 
 TEST(Error, ExplicitLocationIsNotOverwritten)

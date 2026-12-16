@@ -1,5 +1,5 @@
 # 🌺💜 Violet: Extended C++ standard library
-# Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -19,7 +19,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-load("//buildsystem/bazel:cc.bzl", "violet_cc_library", "violet_cc_runfile_test", "violet_cc_test")
+load("//buildsystem/bazel:cc.bzl", "violet_cc_library", "violet_cc_test")
 
 package(
     default_visibility = ["//visibility:public"],
@@ -27,11 +27,10 @@ package(
 
 violet_cc_library(
     name = "descriptor",
-    srcs = ["//src/io/experimental:Descriptor.cc"] + select({
-        "@platforms//os:linux": ["//src/io/experimental/fd:unix.cc"],
-        "@platforms//os:macos": ["//src/io/experimental/fd:unix.cc"],
-        "@platforms//os:windows": ["//src/io/experimental/fd:windows.cc"],
-        "//conditions:default": ["//src/io/experimental/fd:unsupported.cc"],
+    srcs = ["//src/experimental/io:Descriptor.cc"] + select({
+        "@platforms//os:linux": ["//src/experimental/io/descriptor:unix.cc"],
+        "@platforms//os:macos": ["//src/experimental/io/descriptor:unix.cc"],
+        "//conditions:default": ["//src/experimental/io/descriptor:unsupported.cc"],
     }),
     hdrs = ["//include/violet/IO/Experimental:Descriptor.h"],
     deps = [":error"],
@@ -45,11 +44,10 @@ violet_cc_test(
 
 violet_cc_library(
     name = "error",
-    srcs = ["//src/io/experimental:Error.cc"] + select({
-        "@platforms//os:linux": ["//src/io/experimental/error:unix.cc"],
-        "@platforms//os:macos": ["//src/io/experimental/error:unix.cc"],
-        "@platforms//os:windows": ["//src/io/experimental/error:windows.cc"],
-        "//conditions:default": ["//src/io/experimental/error:unsupported.cc"],
+    srcs = ["//src/experimental/io:Error.cc"] + select({
+        "@platforms//os:linux": ["//src/experimental/io/error:unix.cc"],
+        "@platforms//os:macos": ["//src/experimental/io/error:unix.cc"],
+        "//conditions:default": ["//src/experimental/io/error:unsupported.cc"],
     }),
     hdrs = ["//include/violet/IO/Experimental:Error.h"],
     deps = [
@@ -69,221 +67,277 @@ violet_cc_test(
 
 violet_cc_library(
     name = "input_stream",
-    hdrs = ["//include/violet/IO/Experimental:InputStream.h"],
+    srcs = [
+        "//src/experimental/io:BufferedInputStream.cc",
+        "//src/experimental/io:InputStream.cc",
+        "//src/experimental/io:ZeroCopyInputStream.cc",
+    ],
+    hdrs = [
+        "//include/violet/IO/Experimental:BufferedInputStream.h",
+        "//include/violet/IO/Experimental:InputStream.h",
+        "//include/violet/IO/Experimental:ZeroCopyInputStream.h",
+    ],
     deps = [
-        "//violet",
-        "//violet/io:error",
+        ":error",
+        ":seekable",
+        ":stream_handle",
+        "//violet/experimental:buf",
     ],
 )
 
-violet_cc_test(
-    name = "input_stream_read_to_string_test",
-    srcs = ["//tests/io/experimental/input:ReadToString.test.cc"],
-    deps = [
-        ":byte_array_input_stream",
-        ":input_stream",
-    ],
+alias(
+    name = "buffered_input_stream",
+    actual = ":input_stream",
+    deprecation = "As of `current`, this target has moved to `:input_stream`. It'll be removed in the next month(s) release.",
 )
 
 violet_cc_library(
-    name = "buffered_input_stream",
-    srcs = ["//src/io/experimental/input:buffered.cc"],
-    hdrs = ["//include/violet/IO/Experimental:BufferedInputStream.h"],
+    name = "buf_input_stream",
+    hdrs = ["//include/violet/IO/Experimental/Input:BufInputStream.h"],
     deps = [
-        ":input_stream",
-        "//violet",
-        "//violet/io:error",
-    ],
-)
-
-violet_cc_test(
-    name = "buffered_input_stream_test",
-    srcs = ["//tests/io/experimental/input:BufferedInputStream.test.cc"],
-    deps = [
-        ":buffered_input_stream",
         ":byte_array_input_stream",
+        ":slice",
     ],
 )
 
 violet_cc_library(
     name = "byte_array_input_stream",
-    srcs = ["//src/io/experimental/input:bytearray.cc"],
+    srcs = ["//src/experimental/io/input:ByteArrayInputStream.cc"],
     hdrs = ["//include/violet/IO/Experimental/Input:ByteArrayInputStream.h"],
     deps = [
         ":input_stream",
-        "//violet",
-        "//violet/io:error",
-    ],
-)
-
-violet_cc_test(
-    name = "byte_array_input_stream_test",
-    srcs = ["//tests/io/experimental/input:ByteArrayInputStream.test.cc"],
-    deps = [":byte_array_input_stream"],
-)
-
-violet_cc_library(
-    name = "file_input_stream",
-    srcs = ["//src/io/experimental/input:file.cc"] + select({
-        "@platforms//os:linux": ["//src/io/experimental/input/file:unix.cc"],
-        "@platforms//os:macos": ["//src/io/experimental/input/file:unix.cc"],
-        "@platforms//os:windows": ["//src/io/experimental/input/file:windows.cc"],
-        "//conditions:default": ["//src/io/experimental/input/file:unsupported.cc"],
-    }),
-    hdrs = ["//include/violet/IO/Experimental/Input:FileInputStream.h"],
-    deps = [
-        ":input_stream",
-        "//violet",
-        "//violet/filesystem:file",
-        "//violet/io:error",
-    ],
-)
-
-violet_cc_runfile_test(
-    name = "file_input_stream_test",
-    srcs = ["//tests/io/experimental/input:FileInputStream.test.cc"],
-    data = ["//tests/io/experimental/input:runfiles/loveletter.txt"],
-    deps = [":file_input_stream"],
-)
-
-violet_cc_library(
-    name = "stdin_input_stream",
-    srcs = ["//src/io/experimental/input:stdin.cc"] + select({
-        "@platforms//os:linux": ["//src/io/experimental/input/stdin:unix.cc"],
-        "@platforms//os:macos": ["//src/io/experimental/input/stdin:unix.cc"],
-        "@platforms//os:windows": ["//src/io/experimental/input/stdin:windows.cc"],
-        "//conditions:default": ["//src/io/experimental/input/stdin:unsupported.cc"],
-    }),
-    hdrs = ["//include/violet/IO/Experimental/Input:StdinInputStream.h"],
-    deps = [
-        ":input_stream",
-        "//violet",
-        "//violet/io:descriptor",
-        "//violet/io:error",
-    ],
-)
-
-violet_cc_library(
-    name = "string_input_stream",
-    srcs = ["//src/io/experimental/input:string.cc"],
-    hdrs = ["//include/violet/IO/Experimental/Input:StringInputStream.h"],
-    deps = [
-        ":input_stream",
-        "//violet",
-        "//violet/io:descriptor",
-        "//violet/io:error",
+        ":seekable",
     ],
 )
 
 violet_cc_library(
     name = "output_stream",
-    hdrs = ["//include/violet/IO/Experimental:OutputStream.h"],
+    srcs = ["//src/experimental/io:BufferedOutputStream.cc"],
+    hdrs = [
+        "//include/violet/IO/Experimental:BufferedOutputStream.h",
+        "//include/violet/IO/Experimental:OutputStream.h",
+        "//include/violet/IO/Experimental:ZeroCopyOutputStream.h",
+    ],
     deps = [
-        "//violet",
-        "//violet/io:error",
+        ":error",
+        ":slice",
+        ":stream_handle",
+        "//violet/experimental:buf",
     ],
 )
 
-violet_cc_library(
+alias(
     name = "buffered_output_stream",
-    srcs = ["//src/io/experimental/output:buffered.cc"],
-    hdrs = ["//include/violet/IO/Experimental:BufferedOutputStream.h"],
+    actual = ":output_stream",
+    deprecation = "As of `current`, this target has moved to `:output_stream`. It'll be removed in the next month(s) release.",
+)
+
+violet_cc_library(
+    name = "bytes_output_stream",
+    srcs = ["//src/experimental/io/output:BytesOutputStream.cc"],
+    hdrs = ["//include/violet/IO/Experimental/Output:BytesOutputStream.h"],
+    deps = [":output_stream"],
+)
+
+violet_cc_library(
+    name = "container_output_stream",
+    hdrs = ["//include/violet/IO/Experimental/Output:ContainerOutputStream.h"],
+    deps = [":output_stream"],
+)
+
+violet_cc_library(
+    name = "seekable",
+    hdrs = ["//include/violet/IO/Experimental:Seekable.h"],
+    deps = [":error"],
+)
+
+violet_cc_library(
+    name = "io",
+    srcs = ["//src/experimental/io:IO.cc"],
+    hdrs = ["//include/violet/IO/Experimental:IO.h"],
     deps = [
+        ":compression",
+        ":input_stream",
         ":output_stream",
-        "//violet",
-        "//violet/io:error",
+        ":seekable",
+        ":stream_handle",
+        "//violet:iterator",
+        "//violet/experimental:pair",
     ],
 )
 
 violet_cc_library(
-    name = "byte_array_output_stream",
-    srcs = ["//src/io/experimental/output:bytearray.cc"],
-    hdrs = ["//include/violet/IO/Experimental/Output:ByteArrayOutputStream.h"],
+    name = "stream_handle",
+    hdrs = ["//include/violet/IO/Experimental:StreamHandle.h"],
+    deps = ["//violet/experimental:unique"],
+)
+
+violet_cc_library(
+    name = "slice",
+    hdrs = ["//include/violet/IO/Experimental:Slice.h"],
+    deps = ["//violet/experimental:buf"],
+)
+
+violet_cc_library(
+    name = "stdio",
+    srcs = ["//src/experimental/io:Stdio.cc"],
+    hdrs = ["//include/violet/IO/Experimental:Stdio.h"],
     deps = [
+        ":descriptor",
+        ":input_stream",
         ":output_stream",
-        "//violet",
-        "//violet/io:error",
+        "//violet/experimental:mutex",
+        "//violet/experimental/memory:non_null",
     ],
 )
 
 violet_cc_library(
-    name = "file_output_stream",
-    srcs = ["//src/io/experimental/output:file.cc"],
-    hdrs = ["//include/violet/IO/Experimental/Output:FileOutputStream.h"],
-    deps = [
-        ":output_stream",
-        "//violet",
-        "//violet/filesystem:file",
-        "//violet/io:error",
-    ],
+    name = "codec",
+    hdrs = ["//include/violet/IO/Experimental/Compression:Codec.h"],
+    deps = [":error"],
 )
 
 violet_cc_library(
-    name = "stderr_output_stream",
-    srcs = ["//src/io/experimental/output:stderr.cc"] + select({
-        "@platforms//os:linux": ["//src/io/experimental/output/stderr:unix.cc"],
-        "@platforms//os:macos": ["//src/io/experimental/output/stderr:unix.cc"],
-        "@platforms//os:windows": ["//src/io/experimental/output/stderr:windows.cc"],
-        "//conditions:default": ["//src/io/experimental/output/stderr:unsupported.cc"],
+    name = "compression",
+    hdrs = ["//include/violet/IO/Experimental:Compression.h"],
+    deps = [
+        ":codec",
+        "//buildsystem/bazel/flags:io_compression_defines",
+        "//violet/experimental:unique",
+    ] + select({
+        "//buildsystem/bazel/flags:io_compression_zstd": [":compression_zstd"],
+        "//conditions:default": [],
+    }) + select({
+        "//buildsystem/bazel/flags:io_compression_zlib": [":compression_zlib"],
+        "//conditions:default": [],
+    }) + select({
+        "//buildsystem/bazel/flags:io_compression_brotli": [":compression_brotli"],
+        "//conditions:default": [],
     }),
-    hdrs = ["//include/violet/IO/Experimental/Output:StderrOutputStream.h"],
+)
+
+violet_cc_test(
+    name = "compression_test",
+    srcs = ["//tests/experimental/io:Compression.test.cc"],
     deps = [
+        ":byte_array_input_stream",
+        ":bytes_output_stream",
+        ":compressing_output_stream",
+        ":compression",
+        ":container_output_stream",
+        ":decompressing_input_stream",
+        ":input_stream",
+        ":io",
+        ":slice",
+        "//violet/experimental:buf",
+    ],
+)
+
+violet_cc_test(
+    name = "streams_test",
+    srcs = [
+        "//tests/experimental/io:Streams.test.cc",
+        "//tests/experimental/io:TestStreams.h",
+    ],
+    deps = [
+        ":buf_input_stream",
+        ":byte_array_input_stream",
+        ":bytes_output_stream",
+        ":container_output_stream",
+        ":input_stream",
+        ":io",
         ":output_stream",
-        "//violet",
-        "//violet/io:descriptor",
-        "//violet/io:error",
+        ":seekable",
+        ":slice",
+        "//violet/experimental:buf",
+    ],
+)
+
+violet_cc_test(
+    name = "io_test",
+    srcs = [
+        "//tests/experimental/io:IO.test.cc",
+        "//tests/experimental/io:TestStreams.h",
+    ],
+    deps = [
+        ":byte_array_input_stream",
+        ":bytes_output_stream",
+        ":container_output_stream",
+        ":input_stream",
+        ":io",
+        ":output_stream",
+        ":slice",
+        ":stream_handle",
+        "//violet/experimental:buf",
+        "//violet/experimental:unique",
     ],
 )
 
 violet_cc_library(
-    name = "stdout_output_stream",
-    srcs = ["//src/io/experimental/output:stdout.cc"] + select({
-        "@platforms//os:linux": ["//src/io/experimental/output/stdout:unix.cc"],
-        "@platforms//os:macos": ["//src/io/experimental/output/stdout:unix.cc"],
-        "@platforms//os:windows": ["//src/io/experimental/output/stdout:windows.cc"],
-        "//conditions:default": ["//src/io/experimental/output/stdout:unsupported.cc"],
-    }),
-    hdrs = ["//include/violet/IO/Experimental/Output:StdoutOutputStream.h"],
+    name = "compression_zstd",
+    srcs = [
+        "//include/violet/IO/Experimental:Compression.h",
+        "//src/experimental/io/compression:zstd.cc",
+    ],
+    visibility = ["//visibility:private"],
     deps = [
-        ":output_stream",
-        "//violet",
-        "//violet/io:descriptor",
-        "//violet/io:error",
+        ":codec",
+        "//buildsystem/bazel/flags:io_compression_defines",
+        "//violet/experimental:unique",
+        "@zstd",
     ],
 )
 
 violet_cc_library(
-    name = "string_output_stream",
-    srcs = ["//src/io/experimental/output:string.cc"],
-    hdrs = ["//include/violet/IO/Experimental/Output:StringOutputStream.h"],
+    name = "compression_zlib",
+    srcs = [
+        "//include/violet/IO/Experimental:Compression.h",
+        "//src/experimental/io/compression:zlib.cc",
+    ],
+    visibility = ["//visibility:private"],
     deps = [
+        ":codec",
+        "//buildsystem/bazel/flags:io_compression_defines",
+        "//violet/experimental:unique",
+        "@zlib",
+    ],
+)
+
+violet_cc_library(
+    name = "compression_brotli",
+    srcs = [
+        "//include/violet/IO/Experimental:Compression.h",
+        "//src/experimental/io/compression:brotli.cc",
+    ],
+    visibility = ["//visibility:private"],
+    deps = [
+        ":codec",
+        "//buildsystem/bazel/flags:io_compression_defines",
+        "//violet/experimental:unique",
+        "@brotli//:brotlidec",
+        "@brotli//:brotlienc",
+    ],
+)
+
+violet_cc_library(
+    name = "decompressing_input_stream",
+    srcs = ["//src/experimental/io/input:DecompressingInputStream.cc"],
+    hdrs = ["//include/violet/IO/Experimental/Input:DecompressingInputStream.h"],
+    deps = [
+        ":compression",
+        ":input_stream",
+        ":stream_handle",
+    ],
+)
+
+violet_cc_library(
+    name = "compressing_output_stream",
+    srcs = ["//src/experimental/io/output:CompressingOutputStream.cc"],
+    hdrs = ["//include/violet/IO/Experimental/Output:CompressingOutputStream.h"],
+    deps = [
+        ":compression",
         ":output_stream",
-        "//violet",
-        "//violet/io:error",
-    ],
-)
-
-violet_cc_test(
-    name = "buffered_output_stream_test",
-    srcs = ["//tests/io/experimental/output:BufferedOutputStream.test.cc"],
-    deps = [
-        ":buffered_output_stream",
-        ":byte_array_output_stream",
-    ],
-)
-
-violet_cc_test(
-    name = "byte_array_output_stream_test",
-    srcs = ["//tests/io/experimental/output:ByteArrayOutputStream.test.cc"],
-    deps = [":byte_array_output_stream"],
-)
-
-violet_cc_test(
-    name = "file_output_stream_test",
-    srcs = ["//tests/io/experimental/output:FileOutputStream.test.cc"],
-    deps = [
-        ":file_output_stream",
-        "//violet/filesystem",
-        "//violet/filesystem:temporary",
+        ":stream_handle",
+        "//violet/experimental:unique",
     ],
 )

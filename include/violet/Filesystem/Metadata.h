@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -179,7 +179,7 @@ private:
 
     static constexpr auto mksymlink() noexcept -> FileType
     {
-        FileType ft{ };
+        FileType ft{};
         ft.n_tag |= tag::kSymlink;
 
         return ft;
@@ -187,7 +187,7 @@ private:
 
     static constexpr auto mkfile() noexcept -> FileType
     {
-        FileType ft = { };
+        FileType ft = {};
         ft.n_tag |= tag::kFile;
 
         return ft;
@@ -195,7 +195,7 @@ private:
 
     static constexpr auto mkdir() noexcept -> FileType
     {
-        FileType ft = { };
+        FileType ft = {};
         ft.n_tag |= tag::kDir;
 
         return ft;
@@ -204,7 +204,7 @@ private:
 #if VIOLET_PLATFORM(UNIX)
     static constexpr auto mkblkdev() noexcept -> FileType
     {
-        FileType ft = { };
+        FileType ft = {};
         ft.n_tag |= tag::kBlkDev;
 
         return ft;
@@ -212,7 +212,7 @@ private:
 
     static constexpr auto mkchardev() noexcept -> FileType
     {
-        FileType ft = { };
+        FileType ft = {};
         ft.n_tag |= tag::kCharDev;
 
         return ft;
@@ -220,7 +220,7 @@ private:
 
     static constexpr auto mkfifo() noexcept -> FileType
     {
-        FileType ft = { };
+        FileType ft = {};
         ft.n_tag |= tag::kFIFO;
 
         return ft;
@@ -228,7 +228,7 @@ private:
 
     static constexpr auto mksocket() noexcept -> FileType
     {
-        FileType ft = { };
+        FileType ft = {};
         ft.n_tag |= tag::kSocket;
 
         return ft;
@@ -276,13 +276,13 @@ enum struct SymlinkResolution : UInt8 {
 /// as Access Control List (ACLs) rather than POSIX-style bits.
 struct VIOLET_API NOELDOC_SINCE("26.02") Metadata final {
     /// The file's permissions.
-    struct Permissions Permissions = { };
+    struct Permissions Permissions = {};
 
     /// Last modification timestamp (UNIX seconds since epoch)
     UInt64 ModifiedAt = 0;
 
     /// The file's type.
-    FileType Type = { };
+    FileType Type = {};
 
     /// The size of this file in bytes.
     UInt64 Size = 0;
@@ -360,10 +360,10 @@ struct VIOLET_API NOELDOC_SINCE("26.02") Metadata final {
     ///
     /// ## Example
     /// ```cpp
-    /// auto metadata = VIOLET_TRY(Metadata::For("/etc/hostname"));
+    /// VIOLET_TRY(auto metadata, Metadata::For("/etc/hostname"));
     ///
     /// // /etc/localtime is usually a symlink; NoFollow reports the link, Follow its target.
-    /// auto link = VIOLET_TRY(Metadata::For("/etc/localtime", SymbolResolution::NoFollow));
+    /// VIOLET_TRY(auto link, Metadata::For("/etc/localtime", SymbolResolution::NoFollow));
     /// ```
     ///
     /// @param path the path to query.

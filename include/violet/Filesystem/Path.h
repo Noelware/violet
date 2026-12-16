@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -829,13 +829,31 @@ struct VIOLET_API NOELDOC_SINCE("26.02") PathRef final: public BasePath<PathRef,
     /// @param path the path to borrow
     VIOLET_IMPLICIT PathRef(const Path& path) noexcept;
 
-    /// Disallowed: implicit conversion from a [`String`] makes it too easy to borrow a temporary. Pass `Str(str)`
-    /// explicitly, or use a [`Path`].
-    VIOLET_IMPLICIT PathRef(String) noexcept = delete;
-
-    /// Disallowed: implicit conversion from a [`String`] makes it too easy to borrow a temporary. Pass `Str(str)`
-    /// explicitly, or use a [`Path`].
-    VIOLET_IMPLICIT PathRef(const String&) noexcept = delete;
+    /// Borrows the contents of `data`.
+    ///
+    /// This lets a [`String`] be passed wherever a `PathRef` is expected, without wrapping it in
+    /// `Str(...)` first.
+    ///
+    /// ## Remarks
+    /// `data` must outlive this `PathRef`. Passing a temporary as a function argument is fine, since
+    /// it lives until the call returns. Storing a `PathRef` to a temporary is not: it dangles as soon
+    /// as the statement ends. Clang warns about that case (`-Wdangling`); other compilers don't.
+    ///
+    /// ## Example
+    /// ```cpp
+    /// violet::String name = "config";
+    ///
+    /// auto file = dir.OpenFile(name, OpenOptions().Read());            // borrows `name`
+    /// auto backup = dir.OpenFile(name + ".bak", OpenOptions().Read()); // the temporary outlives the call
+    ///
+    /// violet::filesystem::PathRef bad = name + ".bak"; // dangles: the temporary is destroyed here
+    /// ```
+    ///
+    /// @param data the string to borrow
+    constexpr VIOLET_IMPLICIT PathRef(const String& data VIOLET_LIFETIMEBOUND) noexcept
+        : PathRef(Str{data})
+    {
+    }
 
     /// Returns a canonicalized copy of this path with redundant separators, `.`, and `..` components removed.
     ///

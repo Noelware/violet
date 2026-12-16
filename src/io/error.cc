@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -51,7 +51,7 @@ auto Error::RawOSError() const noexcept -> Optional<PlatformError::error_type>
         return Some<PlatformError::error_type>(pat->Get());
     }
 
-    return { };
+    return {};
 }
 
 auto Error::Kind() const noexcept -> ErrorKind

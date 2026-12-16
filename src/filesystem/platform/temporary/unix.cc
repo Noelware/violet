@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -54,7 +54,8 @@ auto genRandomBytes(UInt32 bytes) -> Result<String>
         auto* ptr = out.data() + read;
         auto remaining = bytes - read;
 
-        read += VIOLET_TRY(file->Read({ ptr, remaining }));
+        VIOLET_TRY(const UInt count, file->Read({ptr, remaining}));
+        read += count;
     }
 
     String name;
@@ -94,9 +95,9 @@ auto violet::filesystem::SystemTempDirectory() -> io::Result<Path>
 
 auto TempBuilder::MkDir() const noexcept -> io::Result<TempDir>
 {
-    auto sys = VIOLET_TRY(SystemTempDirectory());
+    VIOLET_TRY(auto sys, SystemTempDirectory());
     for (;;) {
-        auto name = VIOLET_TRY(genRandomBytes(this->n_randomness));
+        VIOLET_TRY(auto name, genRandomBytes(this->n_randomness));
         auto path = sys.Join(std::format("{}{}{}", this->n_prefix, name, this->n_suffix));
         auto dir = filesystem::CreateDirectory(path);
         if (dir.Err()) {
@@ -114,9 +115,9 @@ auto TempBuilder::MkDir() const noexcept -> io::Result<TempDir>
 
 auto TempBuilder::MkFile() const noexcept -> io::Result<TempFile>
 {
-    auto sys = VIOLET_TRY(SystemTempDirectory());
+    VIOLET_TRY(auto sys, SystemTempDirectory());
     for (;;) {
-        auto name = VIOLET_TRY(genRandomBytes(this->n_randomness));
+        VIOLET_TRY(auto name, genRandomBytes(this->n_randomness));
         auto path = sys.Join(std::format("{}{}{}", this->n_prefix, name, this->n_suffix));
         auto file = OpenOptions().CreateNew().Mode(this->n_mode).Open(path);
         if (file.Err()) {
@@ -142,7 +143,7 @@ TempDir::TempDir(TempDir&& other) noexcept
     : n_released(other.n_released)
     , n_path(VIOLET_MOVE(other.n_path))
 {
-    other.n_path = { };
+    other.n_path = {};
     other.n_released = true;
 }
 
@@ -150,7 +151,7 @@ TempDir::~TempDir()
 {
     if (!this->n_released && !this->n_path.Empty()) {
         (void)filesystem::RemoveAllDirs(this->n_path);
-        this->n_path = { };
+        this->n_path = {};
     }
 }
 

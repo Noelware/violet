@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -69,7 +69,7 @@ struct IoUringPipeReader final: public PipeReader {
         }
 
         this->n_ringOk = true;
-        return { };
+        return {};
     }
 
     [[nodiscard]] auto CaptureAll() const noexcept -> violet::io::Result<Vec<UInt8>> override
@@ -121,7 +121,7 @@ struct IoUringPipeReader final: public PipeReader {
     }
 
 private:
-    mutable struct io_uring n_ring{ };
+    mutable struct io_uring n_ring{};
     mutable bool n_ringOk = false;
     mutable Vec<UInt8> n_buf;
     Fd n_pipeFD = -1;

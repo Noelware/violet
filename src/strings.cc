@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -27,10 +27,10 @@ auto violet::strings::SplitOnce(Str input, char delim) noexcept -> Pair<Str, Opt
 {
     auto pos = input.find(delim);
     if (pos == Str::npos) {
-        return { input, Nothing };
+        return {input, Nothing};
     }
 
-    return { input.substr(0, pos), input.substr(pos + 1) };
+    return {input.substr(0, pos), input.substr(pos + 1)};
 }
 
 Split::Split(Str input) noexcept

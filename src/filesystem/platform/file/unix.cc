@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -140,15 +140,15 @@ auto File::Valid() const noexcept -> bool
 auto File::Close() noexcept -> io::Result<void>
 {
     if (!this->Valid()) {
-        return { };
+        return {};
     }
 
     if (::close(this->n_fd.Get()) == -1) {
         return Err(io::Error::OSError());
     }
 
-    this->n_fd = { };
-    return { };
+    this->n_fd = {};
+    return {};
 }
 
 auto File::Read(Span<UInt8> buf) const noexcept -> io::Result<UInt>

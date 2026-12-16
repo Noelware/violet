@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -46,7 +46,7 @@ auto violet::terminal::IsTTY(StreamSource src) noexcept -> bool
 
 auto violet::terminal::QueryWindowInfo(StreamSource src) noexcept -> io::Result<Window>
 {
-    struct winsize win{ };
+    struct winsize win{};
     int fd = -1;
 
     switch (src) {
@@ -70,7 +70,7 @@ auto violet::terminal::QueryWindowInfo(StreamSource src) noexcept -> io::Result<
         return Err(io::Error::OSError());
     }
 
-    return Window{ .Columns = win.ws_col, .Rows = win.ws_row };
+    return Window{.Columns = win.ws_col, .Rows = win.ws_row};
 }
 
 #endif

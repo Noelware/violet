@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -21,38 +21,100 @@
 
 #pragma once
 
-#include <violet/IO/Error.h>
 #include <violet/IO/Experimental/OutputStream.h>
-#include <violet/Violet.h>
+#include <violet/IO/Experimental/StreamHandle.h>
+#include <violet/IO/Experimental/ZeroCopyOutputStream.h>
 
 namespace violet::io::experimental {
 
-struct VIOLET_API BufferedOutputStream final: public OutputStream {
-    VIOLET_IMPLICIT BufferedOutputStream(SharedPtr<OutputStream> stream, UInt capacity = 8192) noexcept
-        : n_source(VIOLET_MOVE(stream))
-        , n_capacity(capacity)
+/// When a [`BufferedOutputStream`] pushes its buffer down on its own.
+enum struct NOELDOC_EXPERIMENTAL_SINCE("current") FlushMode : UInt8 {
+    Full, ///< when the buffer is full
+    Line ///< also after every `\n`, so complete lines show up immediately (terminals)
+};
+
+struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("current") BufferedOutputStream final: public OutputStream,
+                                                                                    public ZeroCopyOutputStream {
+    static constexpr UInt kDefaultCapacity = 8192;
+
+    VIOLET_DISALLOW_COPY(BufferedOutputStream);
+
+    VIOLET_EXPLICIT BufferedOutputStream(
+        StreamHandle<OutputStream> sink, UInt capacity = kDefaultCapacity, FlushMode mode = FlushMode::Full)
+        : n_sink(VIOLET_MOVE(sink))
+        , n_buf(std::max<UInt>(capacity, 1))
+        , n_mode(mode)
     {
-        this->n_buffer.reserve(capacity);
     }
 
-    template<typename Stream>
-        requires(std::is_base_of_v<OutputStream, std::remove_cvref_t<Stream>>)
-    VIOLET_IMPLICIT BufferedOutputStream(Stream&& source, UInt capacity = 8192) noexcept
-        : n_source(std::make_shared<std::remove_cvref_t<Stream>>(VIOLET_FWD(Stream, source)))
-        , n_capacity(capacity)
+    VIOLET_IMPLICIT BufferedOutputStream(BufferedOutputStream&& other) noexcept
+        : OutputStream(VIOLET_MOVE(other))
+        , ZeroCopyOutputStream(VIOLET_MOVE(other))
+        , n_sink(VIOLET_MOVE(other.n_sink))
+        , n_buf(VIOLET_MOVE(other.n_buf))
+        , n_used(std::exchange(other.n_used, 0))
+        , n_lastNext(std::exchange(other.n_lastNext, 0))
+        , n_written(other.n_written)
+        , n_mode(other.n_mode)
     {
-        this->n_buffer.reserve(capacity);
     }
 
-    VIOLET_API auto Write(Span<const UInt8> data) noexcept -> io::Result<UInt> override;
-    VIOLET_API auto Flush() noexcept -> io::Result<void> override;
+    auto operator=(BufferedOutputStream&&) noexcept -> BufferedOutputStream& = delete;
+
+    ~BufferedOutputStream() override
+    {
+        if (this->n_written > 0) {
+            static_cast<void>(this->writeBuffer());
+        }
+    }
+
+    NOELDOC_SEE("violet::io::experimental::OutputStream::Write(violet::Span<const violet::UInt8>)")
+    [[nodiscard]] auto Write(Span<const UInt8> buf) -> Result<UInt> override;
+
+    NOELDOC_SEE(
+        "violet::io::experimental::OutputStream::WriteVectored(violet::Span<const violet::io::experimental::Slice>)")
+    [[nodiscard]] auto WriteVectored(Span<const Slice> bufs) -> Result<UInt> override;
+
+    NOELDOC_SEE("violet::io::experimental::OutputStream::Flush()")
+    [[nodiscard]] auto Flush() -> Result<void> override;
+
+    NOELDOC_SEE("violet::io::experimental::ZeroCopyOutputStream::Next()")
+    [[nodiscard]] auto Next() -> Result<Span<UInt8>> override;
+
+    NOELDOC_SEE("violet::io::experimental::ZeroCopyOutputStream::ByteCount()")
+    [[nodiscard]] auto ByteCount() const noexcept -> UInt64 override;
+
+    NOELDOC_SEE("violet::io::experimental::OutputStream::Backup(violet::UInt)")
+    void Backup(UInt count) override;
+
+    [[nodiscard]]
+    auto Buffer() const noexcept -> Span<const UInt8>
+    {
+        return {this->n_buf.data(), this->n_used};
+    }
+
+    [[nodiscard]]
+    auto Capacity() const noexcept -> UInt
+    {
+        return this->n_buf.size();
+    }
+
+    [[nodiscard]]
+    auto Sink() const noexcept -> OutputStream&
+    {
+        return *this->n_sink;
+    }
 
 private:
-    SharedPtr<OutputStream> n_source;
-    Vec<UInt8> n_buffer;
-    UInt n_capacity;
+    auto writeBuffer() -> Result<void>;
+    auto afterCommit(UInt from) -> Result<void>;
 
-    auto doFlush() noexcept -> io::Result<UInt>;
+    StreamHandle<OutputStream> n_sink;
+    Vec<UInt8> n_buf; ///< always `capacity` long; `n_used` bytes of it are pending
+    UInt n_used = 0;
+    UInt n_lastNext = 0;
+    UInt64 n_written = 0; ///< bytes accepted from the caller
+    FlushMode n_mode;
 };
 
 } // namespace violet::io::experimental

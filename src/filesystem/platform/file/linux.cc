@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -33,7 +33,7 @@ using violet::filesystem::File;
 auto File::Lock() const noexcept -> io::Result<void>
 {
     if (!this->Valid()) {
-        return VIOLET_IO_ERROR(InvalidInput, String, "current file is not valid");
+        return Err(VIOLET_IO_ERROR(InvalidInput, String, "current file is not valid"));
     }
 
     if (::flock(this->n_fd.Get(), LOCK_EX) == -1) {
@@ -41,13 +41,13 @@ auto File::Lock() const noexcept -> io::Result<void>
     }
 
     this->n_locked = true;
-    return { };
+    return {};
 }
 
 auto File::SharedLock() const noexcept -> io::Result<void>
 {
     if (!this->Valid()) {
-        return VIOLET_IO_ERROR(InvalidInput, String, "current file is not valid");
+        return Err(VIOLET_IO_ERROR(InvalidInput, String, "current file is not valid"));
     }
 
     if (::flock(this->n_fd.Get(), LOCK_SH) == -1) {
@@ -55,13 +55,13 @@ auto File::SharedLock() const noexcept -> io::Result<void>
     }
 
     this->n_locked = true;
-    return { };
+    return {};
 }
 
 auto File::Unlock() const noexcept -> io::Result<void>
 {
     if (!this->Valid()) {
-        return VIOLET_IO_ERROR(InvalidInput, String, "current file is not valid");
+        return Err(VIOLET_IO_ERROR(InvalidInput, String, "current file is not valid"));
     }
 
     if (::flock(this->n_fd.Get(), LOCK_UN) == -1) {
@@ -69,7 +69,7 @@ auto File::Unlock() const noexcept -> io::Result<void>
     }
 
     this->n_locked = false;
-    return { };
+    return {};
 }
 
 auto File::Locked() const noexcept -> io::Result<bool>

@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -28,7 +28,7 @@
 namespace violet {
 
 /// A marker type that determines a function is unsafe for a specific reason.
-struct NOELDOC_SINCE("26.02") Unsafe final {
+struct VIOLET_API NOELDOC_SINCE("26.02") Unsafe final {
     VIOLET_DISALLOW_CONSTEXPR_CONSTRUCTOR(Unsafe);
     constexpr VIOLET_EXPLICIT Unsafe(const char*) { }
 };

@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -82,7 +82,7 @@ auto statxToMetadata(const struct statx& st) -> Metadata
 
 auto Metadata::For(FileDescriptor::value_type dirfd, PathRef path, SymlinkResolution resolution) -> io::Result<Metadata>
 {
-    struct statx st{ };
+    struct statx st{};
     Int32 flags = 0;
     if (path.Empty()) {
         flags |= AT_EMPTY_PATH;
@@ -142,7 +142,7 @@ auto Metadata::For(FileDescriptor::value_type fd) -> io::Result<Metadata>
 
 auto Metadata::For(PathRef path, SymlinkResolution resolution) -> io::Result<Metadata>
 {
-    struct statx st{ };
+    struct statx st{};
     const UInt32 mask = STATX_BASIC_STATS | STATX_BTIME;
     Int32 flags = 0;
     if (resolution == SymlinkResolution::NoFollow) {

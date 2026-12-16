@@ -1,5 +1,5 @@
 # 🌺💜 Violet: Extended C++ standard library
-# Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -38,7 +38,6 @@ violet_cc_library(
     hdrs = ["//include/violet/Container:Optional.h"],
     deps = [
         "//violet",
-        "//violet:print",
         "//violet:source_location",
     ],
 )
@@ -50,13 +49,25 @@ violet_cc_test(
 )
 
 violet_cc_library(
+    name = "tagged_union",
+    hdrs = ["//include/violet/Container/detail:TaggedUnion.h"],
+    deps = ["//violet"],
+)
+
+violet_cc_library(
     name = "result",
     hdrs = ["//include/violet/Container:Result.h"],
     deps = [
+        ":tagged_union",
         "//violet",
-        "//violet:print",
         "//violet:source_location",
-    ],
+    ] + select({
+        "//buildsystem/bazel/flags:abseil_enabled": [
+            "@absl//absl/status",
+            "@absl//absl/status:statusor",
+        ],
+        "//conditions:default": [],
+    }),
 )
 
 violet_cc_test(
@@ -64,6 +75,7 @@ violet_cc_test(
     srcs = [
         "//tests/container:Result.test.cc",
         "//tests/container/result:Err.test.cc",
+        "//tests/container/result:Ok.test.cc",
     ],
     deps = [
         ":optional",

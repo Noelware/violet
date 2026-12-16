@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -101,6 +101,20 @@ auto Buf::TryIntoMut() && noexcept -> Optional<Bytes>
 void Bytes::Reserve(UInt additional)
 {
     if (this->Spare() >= additional) {
+        return;
+    }
+
+    // At this stage, nothing else holds the storage itself, so the bytes before `this->n_data`
+    // are free again -- slide the live bytes to the front and reuse the allocation.
+    if (this->n_storage != nullptr && this->n_storage->Refs.load(std::memory_order_acquire) == 1
+        && this->n_storage->Capacity >= this->n_size + additional) {
+        auto* front = this->n_storage->Data();
+        if (this->n_data != front && this->n_size != 0) {
+            ::memmove(front, this->n_data, this->n_size);
+        }
+
+        this->n_data = front;
+        this->n_capacity = this->n_storage->Capacity;
         return;
     }
 

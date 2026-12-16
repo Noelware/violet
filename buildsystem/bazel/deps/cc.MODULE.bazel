@@ -1,5 +1,5 @@
 # 🌺💜 Violet: Extended C++ standard library
-# Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -21,6 +21,15 @@
 
 bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
 bazel_dep(name = "abseil-cpp", version = "20260817.0", repo_name = "absl")
+
+# Noelware.Violet.Subprocess
 bazel_dep(name = "liburing", version = "2.15")
+
+# Noelware.Violet.Experimental.Logging
 bazel_dep(name = "nlohmann_json", version = "3.12.0.bcr.2")
-bazel_dep(name = "opentelemetry-cpp", version = "1.28.0", repo_name = "otel")
+bazel_dep(name = "opentelemetry-cpp", version = "1.30.0", repo_name = "otel")
+
+# Noelware.Violet.IO.Experimental
+bazel_dep(name = "brotli", version = "1.2.1")
+bazel_dep(name = "zstd", version = "1.6.0")
+bazel_dep(name = "zlib", version = "1.4")

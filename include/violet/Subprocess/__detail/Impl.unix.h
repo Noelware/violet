@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -26,10 +26,10 @@
 
 namespace violet::subprocess {
 namespace detail {
-    NOELDOC_HIDE VIOLET_LOCAL void DrainPipes(violet::io::FileDescriptor::value_type stdoutFd,
-        violet::io::FileDescriptor::value_type stderrFd, Output& output);
+NOELDOC_HIDE VIOLET_LOCAL void DrainPipes(
+    violet::io::FileDescriptor::value_type stdoutFd, violet::io::FileDescriptor::value_type stderrFd, Output& output);
 
-    NOELDOC_HIDE VIOLET_LOCAL auto MakePipes(Int32 fds[2]) -> bool;
+NOELDOC_HIDE VIOLET_LOCAL auto MakePipes(Int32 fds[2]) -> bool;
 } // namespace detail
 
 struct VIOLET_LOCAL NOELDOC_HIDE Command::Impl final {

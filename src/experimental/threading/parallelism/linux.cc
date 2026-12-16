@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -67,26 +67,27 @@ auto getAffinityCount() -> Optional<UInt>
 
 auto readFile(PathRef path) -> io::experimental::Result<String>
 {
-    auto file = VIOLET_TRY(File::Open(path, OpenOptions{}.Read()));
-    return VIOLET_TRY(io::ReadToString(file));
+    VIOLET_TRY(auto file, File::Open(path, OpenOptions{}.Read()));
+    return io::ReadToString(file);
 }
 
 auto readCgroupLimit(PathRef dir, internals::cgroups::Version version) -> io::experimental::Result<Optional<UInt>>
 {
     if (version == internals::cgroups::Version::V2) {
-        return internals::cgroups::ParseCpuMax(VIOLET_TRY(readFile(dir / "cpu.max")));
+        VIOLET_TRY(auto cpuMax, readFile(dir / "cpu.max"));
+        return internals::cgroups::ParseCpuMax(cpuMax);
     }
 
-    auto quota = VIOLET_TRY(readFile(dir / "cpu.cfs_quota_us"));
-    auto period = VIOLET_TRY(readFile(dir / "cpu.cfs_period_us"));
+    VIOLET_TRY(auto quota, readFile(dir / "cpu.cfs_quota_us"));
+    VIOLET_TRY(auto period, readFile(dir / "cpu.cfs_period_us"));
 
     return internals::cgroups::ParseCfsQuota(quota, period);
 }
 
 auto getCgroupQuota() -> io::experimental::Result<Optional<UInt>>
 {
-    auto mountinfo = VIOLET_TRY(readFile("/proc/self/mountinfo"));
-    auto cgroups = VIOLET_TRY(readFile("/proc/self/cgroup"));
+    VIOLET_TRY(auto mountinfo, readFile("/proc/self/mountinfo"));
+    VIOLET_TRY(auto cgroups, readFile("/proc/self/cgroup"));
 
     for (auto version: {internals::cgroups::Version::V2, internals::cgroups::Version::V1}) {
         auto mount = internals::cgroups::Mount::Find(mountinfo, version);

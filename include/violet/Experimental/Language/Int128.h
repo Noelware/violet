@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -31,6 +31,11 @@
 #include <bit>
 #include <functional>
 #include <iterator>
+#include <type_traits>
+
+#if defined(_MSC_VER) && !defined(__clang__) && (defined(_M_X64) || defined(_M_ARM64))
+#include <intrin.h>
+#endif
 
 #if defined(__SIZEOF_INT128__)
 #define VIOLET_FEATURE_NATIVE_INT128 1
@@ -44,6 +49,17 @@ namespace int128_internal {
 /// Computes the full 128-bit product of `a * b`, returning the low half and writing the high half into `hi`.
 constexpr auto MulWide(UInt64 first, UInt64 second, UInt64& hi) noexcept -> UInt64
 {
+#if VIOLET_COMPILER(MSVC) && !VIOLET_COMPILER(CLANG_CL) && VIOLET_ARCH(X86_64)
+    if (!std::is_constant_evaluated()) {
+        return _umul128(first, second, &hi);
+    }
+#elif VIOLET_COMPILER(MSVC) && !VIOLET_COMPILER(CLANG_CL) && VIOLET_ARCH(AARCH64)
+    if (!std::is_constant_evaluated()) {
+        hi = __umulh(first, second);
+        return first * second;
+    }
+#endif
+
     constexpr UInt64 kMask = 0xFFFF'FFFF;
 
     const UInt64 p00 = (first & kMask) * (second & kMask);
@@ -123,6 +139,12 @@ struct Int128;
 
 // NOLINTBEGIN(cppcoreguidelines-prefer-member-initializer)
 
+#if VIOLET_FEATURE(NATIVE_INT128)
+#define __violet_uint128_alignment__ alignas(unsigned __int128)
+#else
+#define __violet_uint128_alignment__
+#endif
+
 /// A 128-bit unsigned integer that behaves like the builtin unsigned integer types.
 ///
 /// All arithmetic wraps modulo 2¹²⁸. Every integral type converts implicitly (sign-extending
@@ -139,11 +161,7 @@ struct Int128;
 /// constexpr auto x = 0xFFFF'FFFF'FFFF'FFFF_u128;
 /// static_assert(x + 1 == (violet::experimental::UInt128(1) << 64));
 /// ```
-struct
-#if VIOLET_FEATURE(NATIVE_INT128)
-    alignas(unsigned __int128)
-#endif
-        VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") UInt128 final {
+struct __violet_uint128_alignment__ VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") UInt128 final {
     constexpr VIOLET_IMPLICIT UInt128() noexcept = default;
 
     template<std::integral N>

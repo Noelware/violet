@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -58,7 +58,7 @@ auto Child::Wait() const -> io::Result<ExitStatus>
         return Err(io::Error::OSError());
     }
 
-    struct kevent event{ };
+    struct kevent event{};
     EV_SET(&event, this->PID.Get(), EVFILT_PROC, EV_ADD | EV_ONESHOT, NOTE_EXIT, 0, nullptr);
     if (::kevent(queue, &event, 1, nullptr, 0, nullptr) < 0) {
         Int32 savedErrno = errno;
@@ -95,7 +95,7 @@ auto Child::Wait() const -> io::Result<ExitStatus>
         // clang-format on
     };
 
-    struct kevent fired{ };
+    struct kevent fired{};
     Int32 nev = 0;
     do {
         nev = ::kevent(queue, nullptr, 0, &fired, 1, &timeout);

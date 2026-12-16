@@ -7,9 +7,116 @@ availableAt:
 ---
 
 ### unreleased
-**Git History**: <https://github.com/Noelware/violet/compare/26.11.1...master>
+#### Noelware.Violet
+- **breaking**: Rework **Result\<T, E\>** ([`@auguwu`])
+    - One template now covers object types, `void`, and lvalue references; the separate <code>Result\<void, E\></code> specialization is gone, so <code>Result\<void, E\></code> gains `Map`, `MapErr`, `AndThen`, `OrElse`, `Unwrap`, `Expect`, `operator==`, and the rest. Its callbacks take no arguments
+    - <code>Result\<T&, E\></code> is supported directly and replaces <code>Result\<std::reference_wrapper\<T\>, E\></code>. `std::reference_wrapper` is no longer unwrapped and is treated like any other value type
+    - Assigning to a <code>Result\<T&, E\></code> rebinds the reference instead of assigning through it, a `const` <code>Result\<T&, E\></code> still gives a mutable `T&`, and moving one never moves the referred-to object
+    - <code>Result\<T&, E\></code> can't be bound to a temporary, and `UnwrapOr` on it only accepts an lvalue fallback
+    - `Map` passes `T&` on <code>Result\<T&, E\></code>, and a function returning an lvalue reference produces <code>Result\<U&, E\></code>; a function returning `void` produces <code>Result\<void, E\></code>
+    - Storage is shared with a new internal tagged union, so copy, move, and destruction are trivial whenever `T`'s and `E`'s are. <code>Result\<int, int\></code> is trivially copyable
+    - <code>Result\<void, E\></code> is a single pointer to its error. Fixed it leaking the previous error on copy assignment and when assigned from `std::expected`, and fixed `IntoErr` returning the pointer instead of the error
+    - `AndThen` now requires the function to return a `Result` with the same error type, and returns it directly. Before, it wrapped the return value like `Map` did, producing a nested `Result`
+    - `InspectErr` now calls its function when the `Result` holds an error. Before, it was called on `Ok` with a non-existent error. `Inspect` and `InspectErr` are no longer `[[nodiscard]]`, and on an rvalue they return the `Result` by value
+    - `MapOr` returns <code>std::remove_cvref_t\<U\></code>, so passing an lvalue fallback no longer makes it return a reference. `MapOrElse` and `MapOrDefault` deduce their result type from the function instead of requiring it as a template argument
+    - `UnwrapOr` accepts any fallback convertible to `T`, including lvalues. `UnwrapOr` and `UnwrapOrDefault` are no longer unconditionally `noexcept`
+    - Rename **Except** to **Expect**
+    - Rename **Transpose** to **Flatten**; it converts <code>Result\<Result\<U, E\>, E\></code> into <code>Result\<U, E\></code>. `Transpose` is kept as a deprecated alias
+    - The value constructor is `explicit` when the value only explicitly converts to `T`, like `std::expected`
+    - `Unwrap`, `Expect`, `UnwrapErr`, and `ExpectErr` include the error (or value) in the panic message when it is formattable
+    - `ToString` prints `Ok(<value>)` or `Err(<error>)` (`Ok(())` for <code>Result\<void, E\></code>), is only available when both sides are stringifiable, and is no longer `noexcept`. `std::format` uses the same output
+    - `std::expected` interop is guarded by `VIOLET_FEATURE_BACKWARDS_STL_EXPECTED`, which is enabled by default on C++23. Converting to `std::expected` is now implicit, and assigning from one goes through the converting constructor
+    - Removed `operator std::unexpected<E>`, `IntoErr`, the non-`const` overloads of `Ok()` and `Err()`, and the `const&&` overloads of the combinators
+- Add **OrElse**, **UnwrapOrElse**, **ExpectErr**, **Flatten**, and **swap** to `Result`, modeled after Rust's `Result` ([`@auguwu`])
+- Add converting constructors from <code>Result\<U, F\></code> to <code>Result\<T, E\></code>, implicit when both the value and error conversions are. <code>Result\<void, F\></code> only converts to <code>Result\<void, E\></code>, and <code>Result\<U&, F\></code> only to <code>Result\<T&, E\></code> when `T` is `U` or one of its bases ([`@auguwu`])
+- Add **operator==** between `Result`s, and between a `Result` and an `Ok` or `Err` ([`@auguwu`])
+- **breaking**: Rework **Err\<E\>** ([`@auguwu`])
+    - A single forwarding constructor replaces the `const E&` / `E&&` / variadic constructors, with an `Err(E) -> Err<E>` deduction guide; arguments are decayed, so `Err("literal")` is rejected instead of deducing an array
+    - Converting from `Err<F>` works from both lvalues and rvalues, and is implicit only when `F` converts implicitly to `E`
+    - Fix converting from <code>std::unexpected\<E\></code> into <code>Err\<E\></code>, which was rejected when both error types were the same; `Err(std::unexpected(e))` now deduces <code>Err\<E\></code>
+    - Conversions to `std::expected` and `std::unexpected` are templates on the target error type and implicit when the error conversion is, so `return violet::Err(...)` works in functions returning `std::expected`
+    - Removed `operator==`, `operator!=`, `ToString`, `operator<<`, and the conversion to `Result` (`Result` already constructs from `Err`)
+- **breaking**: Rework **Ok\<T\>** ([`@auguwu`])
+    - Add **Value** accessors. This also fixes converting <code>Ok\<U\></code> into <code>Ok\<T\></code>, which didn't compile
+    - A single forwarding constructor and a single `Ok(T) -> Ok<T>` deduction guide replace the previous overloads. Non-`const` arrays now deduce <code>Ok\<T*\></code> instead of <code>Ok\<const T*\></code>
+    - Converting to `std::expected` copies from lvalues and moves from rvalues; before, it always copied and was unconditionally `noexcept`
+    - Removed `ToString`, `operator<<`, and the conversion to `Result`
+- **breaking**: **VIOLET_TRY** is now **VIOLET_TRY(decl, expr)**, declaring `decl` from the value or returning the error. It no longer uses GCC/Clang statement expressions, so it works on every compiler ([`@auguwu`])
+    - Rewrite `auto x = VIOLET_TRY(expr);` as `VIOLET_TRY(auto x, expr);`. Assignments work the same way: `VIOLET_TRY(existing, expr);`
+    - The expression may contain commas, and an lvalue `Result` is no longer copied
+    - **VIOLET_TRY_VOID** accepts any `Result` and discards its value
+    - Both accept `std::expected` (with `VIOLET_FEATURE_BACKWARDS_STL_EXPECTED`) and `absl::StatusOr` / `absl::Status` (with `VIOLET_FEATURE_BACKWARDS_ABSL_STATUS`)
+- Add `absl::Status` / `absl::StatusOr` interop to `Result`, guarded by `VIOLET_FEATURE_BACKWARDS_ABSL_STATUS`, which is enabled by default when Violet is built with Abseil ([`@auguwu`])
+    - Construct a `Result` from `absl::StatusOr`, or a <code>Result\<void, E\></code> from `absl::Status`; convert back with **IntoStatusOr** and **IntoStatus**, or implicitly when returning
+    - Error types opt in by defining `ToAbslStatus` and `FromAbslStatus` hooks, checked by the **absl_status_convertible** concept; `absl::Status` itself works out of the box
+    - Add **VIOLET_TRY_STATUS(decl, expr)** and **VIOLET_TRY_STATUS_VOID(expr)** for functions returning `absl::Status` or `absl::StatusOr`
+- Add `backwards_stl` Bazel flag, which can be repeated or comma-separated (`--@violet//buildsystem/bazel/flags:backwards_stl=pair`) to choose which `std` interop features are enabled ([`@auguwu`])
+- Fix assigning a value or a <code>Some\<T\></code> to an engaged `Optional` destroying the held value before reading the new one, which broke self-assignment (`opt = *opt`). It now assigns over the held value when `T` is assignable ([`@auguwu`])
+- `Optional`'s assignment operators from a value or a <code>Some\<U\></code>, and `Some`'s conversions to `Optional` and `std::optional` are now only `noexcept` when the underlying copy, move, or assignment is ([`@auguwu`])
+- `Some`'s copy and move constructors now require `T` to be copy- or move-constructible instead of `std::copyable` / `std::movable`, so types that aren't assignable can be wrapped ([`@auguwu`])
+- `Nothing` and `is_optional_v` are now `inline` instead of `static`, so every translation unit shares one definition. `optional_type` no longer has `VIOLET_API` ([`@auguwu`])
 
-### 26.11.1
+#### Noelware.Violet.Filesystem
+- **PathRef** can now be constructed from a `const String&`, so a `String` converts to `PathRef` without going through `Str{...}`. The `String` must outlive the `PathRef`, which `VIOLET_LIFETIMEBOUND` checks on compilers that support it ([`@auguwu`])
+
+#### Noelware.Violet.Experimental
+- Fix <code>ptr::Unique\<const T\></code> failing to compile when it's destroyed or reset ([`@auguwu`])
+- Fix <code>ptr::Unique\<const Base\>::New\<Derived\>()</code> not compiling when `Derived` isn't `const` ([`@auguwu`])
+- Add **operator==** to `HashSet`, which is **true** when both sets contain the same elements, even if they use different hashers ([`@auguwu`])
+- `UInt128`/`Int128` multiplication uses the `_umul128` (x64) and `__umulh` (ARM64) intrinsics on MSVC outside of constant evaluation ([`@auguwu`])
+
+#### Noelware.Violet.Experimental.Filesystem
+- Add a new experimental filesystem API under `violet::fs::experimental` (`violet/Experimental/Filesystem.h`), for Linux and macOS ([`@auguwu`])
+    - **FileSystem** and **FileSystemProvider** abstract a filesystem by URI scheme. **FileSystems** keeps the registry of providers; **FileSystems::Default** is the local (`file`) filesystem
+    - **Dir** is an open directory handle. Its operations are resolved relative to it, and **Dir::Walk** walks a directory tree recursively with **WalkOptions** (`MaxDepth`, `FollowSymlinks`), `SkipCurrentDir()`, and `StopTraversing()`
+    - **File** is an input and output stream with positional I/O (`ReadAt`, `WriteAt`, `ReadExactAt`, `WriteAllAt`), `SetLength`, `Sync`, `SyncData`, `SetPermissions`, `SetTimes`, and `TryClone`
+    - **OpenOptions**, **Metadata**, **FileType**, **Permissions**, and **FileAttributes** describe how files are opened and what they are
+    - **FileStore** describes the mounted filesystem (device) that a path lives on
+    - **TempBuilder**, **TempFile**, and **TempDir** create temporary files and directories that are removed when dropped. **CreateAnonTempFile** creates a file with no name (`O_TMPFILE` on Linux)
+    - Free functions such as **CreateDirectories**, **RemoveAllDirs**, **Copy**, **Rename**, **Symlink**, and **ReadLink** forward to the default filesystem
+    - `RemoveAllDirs` never follows symbolic links out of the tree it removes
+    - Extended attributes are available on Linux and macOS through **ext::GetXAttr**, **ext::SetXAttr**, **ext::RemoveXAttr**, and **ext::XAttrs** in `violet/Experimental/Filesystem/Extensions/XAttr.h`
+
+#### Noelware.Violet.Experimental.IO
+- **breaking**: Rework the **InputStream** and **OutputStream** interfaces ([`@auguwu`])
+    - Methods are no longer `noexcept`
+    - `InputStream::Skip` takes a `UInt64` and returns <code>Result\<UInt64\></code> with how many bytes were actually skipped, instead of <code>Result\<void\></code>
+    - `InputStream::Available` is no longer pure virtual, returns <code>Result\<UInt64\></code>, and defaults to `0`
+    - Add **OutputStream::WriteVectored**, which writes a span of **Slice**s; the default writes the first non-empty one
+- **breaking**: Remove the old stream headers under `Input/` and `Output/` ([`@auguwu`])
+    - `StringInputStream` ~> **ByteArrayInputStream** (borrows) or **BufInputStream** (owns)
+    - `StdinInputStream` ~> **Stdin**, and `StdoutOutputStream` / `StderrOutputStream` ~> **Stdout** / **Stderr**, all in `violet/IO/Experimental/Stdio.h`
+    - `ByteArrayOutputStream` ~> **BytesOutputStream** or **VecOutputStream**
+    - `StringOutputStream` moved to `violet/IO/Experimental/Output/ContainerOutputStream.h`
+    - `FileInputStream` and `FileOutputStream` were removed
+    - The `:buffered_input_stream` and `:buffered_output_stream` Bazel targets are deprecated aliases of `:input_stream` and `:output_stream`; they'll be removed in a future release
+- Add **ZeroCopyInputStream** and **ZeroCopyOutputStream**, which lend buffers through `Next()` / `Backup()` instead of copying ([`@auguwu`])
+    - `ZeroCopyInputStream::NextOwned` returns a chunk as a **Buf**; streams that already own their bytes, like **BufInputStream**, return a slice without copying
+    - **BufferedInputStream**, **BufferedOutputStream**, **ByteArrayInputStream**, **BufInputStream**, **BytesOutputStream**, and **ContainerOutputStream** implement both the plain and zero-copy interfaces
+- Add **Seekable** and **SeekFrom**, with **Position** and **Length** helpers ([`@auguwu`])
+    - **ByteArrayInputStream**, **BufInputStream**, and **BufferedInputStream** (when its source is seekable) implement it
+- Add **StreamHandle\<Base\>**, which borrows a stream passed as an lvalue and owns one passed as an rvalue or a `ptr::Unique`. Stream wrappers take their inner stream through it ([`@auguwu`])
+- Add **BufferedOutputStream**'s `FlushMode::Line`, which also writes out every complete line, for terminals ([`@auguwu`])
+- Add **BufInputStream**, an input stream that owns its bytes as a reference-counted **Buf**; copies share the bytes but keep their own position ([`@auguwu`])
+- Add **BytesOutputStream**, which collects output into a growable `Bytes` that can be frozen into a **Buf** ([`@auguwu`])
+- Add **ContainerOutputStream\<Container\>**, which appends to any byte-sized container, with **StringOutputStream** and **VecOutputStream** aliases ([`@auguwu`])
+- Add **Stdin**, **Stdout**, and **Stderr**; `Lock()` returns a **StdinLock** or **StdoutLock** that holds the stream's lock and implements the zero-copy interface ([`@auguwu`])
+- Add **Slice**, a non-owning byte view that can be built from a `Span`, `Str`, `String`, string literal, **Buf**, or `Bytes` ([`@auguwu`])
+- Add free functions in `violet/IO/Experimental/IO.h` ([`@auguwu`])
+    - **Read**, **ReadExact**, **ReadUntil**, **ReadToEnd**, **ReadToString**, and **ReadLine**, plus a **Lines** iterator
+    - **WriteAll** for plain and zero-copy output streams
+    - **Copy**, which picks a zero-copy path at compile time when either side supports it
+    - All of them retry calls that fail with `ErrorKind::Interrupted`
+- Add streaming compression ([`@auguwu`])
+    - **compress::Codec**, a step-based interface for encoders and decoders, in `violet/IO/Experimental/Compression/Codec.h`
+    - **CompressingOutputStream** and **DecompressingInputStream** wrap a stream with a `Codec`. Both have a `Buffered` factory for streams that aren't zero-copy
+    - **DecompressOptions::MaxOutput** caps how much a stream may decompress (failing with `ErrorKind::FileTooLarge`), to guard against decompression bombs
+    - **DecompressOptions::Concatenated** decodes multi-member gzip and multi-frame zstd input as one stream (on by default)
+    - Zstandard (**NewZstdEncoder** / **NewZstdDecoder**), DEFLATE in gzip, zlib, or raw framing (**NewDeflateEncoder** / **NewDeflateDecoder**, **NewGzipEncoder** / **NewGzipDecoder**), and Brotli (**NewBrotliEncoder** / **NewBrotliDecoder**) backends
+
+New Bazel build flags are now provided:
+- `@violet//buildsystem/bazel/flags:io_compression`: Which compression backends to build in (`zstd`, `zlib`, `brotli`), comma-separated or repeated. Empty by default. Check for one in C++ with `#if VIOLET_FEATURE(IO_COMPRESSION_ZSTD)` (or `_ZLIB` / `_BROTLI`).
+
 #### Noelware.Violet.Experimental.Logging
 - Include `AsyncSink.h` and `Sink.h` so that `Own`'s constructors work with `std::default_delete` ([`@auguwu`])
 

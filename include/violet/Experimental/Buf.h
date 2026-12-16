@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -509,6 +509,21 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Bytes final {
     void Clear() noexcept
     {
         this->n_size = 0;
+    }
+
+    NOELDOC_SINCE("current")
+    void Advance(UInt count) noexcept
+    {
+        VIOLET_DEBUG_ASSERT(count <= this->n_size, "`Bytes::Advance`: count exceeds the initialized bytes");
+        this->n_data += count;
+        this->n_size -= count;
+        this->n_capacity -= count;
+    }
+
+    NOELDOC_SINCE("current")
+    void Truncate(UInt size) noexcept
+    {
+        this->n_size = std::min(size, this->n_size);
     }
 
     void Reserve(UInt additional);

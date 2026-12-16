@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -39,7 +39,7 @@ using violet::subprocess::Command;
 using violet::subprocess::Stdio;
 
 Command::Impl::Impl(Str program)
-    : Impl(program, { })
+    : Impl(program, {})
 {
 }
 
@@ -184,7 +184,7 @@ auto Command::WithWorkingDirectory(filesystem::PathRef path) -> Command&
 
 auto Command::Output() -> io::Result<struct Output>
 {
-    auto child = VIOLET_TRY(this->Spawn());
+    VIOLET_TRY(auto child, this->Spawn());
     struct Output out;
 
     auto setFDAsNonBlocking = [](Int32 fd) -> void {
@@ -205,7 +205,7 @@ auto Command::Output() -> io::Result<struct Output>
             }
 
             VIOLET_TRY_VOID(reader->Register(stdout->Descriptor.Get()));
-            out.Stdout = VIOLET_TRY(reader->CaptureAll());
+            VIOLET_TRY(out.Stdout, reader->CaptureAll());
         }
     }
 
@@ -219,7 +219,7 @@ auto Command::Output() -> io::Result<struct Output>
             }
 
             VIOLET_TRY_VOID(reader->Register(stderr->Descriptor.Get()));
-            out.Stdout = VIOLET_TRY(reader->CaptureAll());
+            VIOLET_TRY(out.Stdout, reader->CaptureAll());
         }
     }
 
@@ -227,13 +227,13 @@ auto Command::Output() -> io::Result<struct Output>
         detail::DrainPipes(child.Stdout->Descriptor.Get(), child.Stderr->Descriptor.Get(), out);
     }
 
-    out.Status = VIOLET_TRY(child.Wait());
+    VIOLET_TRY(out.Status, child.Wait());
     return out;
 }
 
 auto Command::Status() -> io::Result<ExitStatus>
 {
-    auto child = VIOLET_TRY(this->Spawn());
+    VIOLET_TRY(auto child, this->Spawn());
     if (child.Stdin.HasValue()) {
         child.Stdin->Descriptor.Close();
     }
@@ -264,7 +264,7 @@ auto Child::Kill(Int32 signal) const -> io::Result<void>
         return Err(io::Error::OSError());
     }
 
-    return { };
+    return {};
 }
 
 auto violet::subprocess::detail::MakePipes(Int32 fds[2]) -> bool
@@ -282,7 +282,7 @@ void violet::subprocess::detail::DrainPipes(
     violet::io::FileDescriptor::value_type stdoutFd, violet::io::FileDescriptor::value_type stderrFd, Output& out)
 {
     struct pollfd pfds[2]
-        = { { .fd = stdoutFd, .events = POLLIN, .revents = 0 }, { .fd = stderrFd, .events = POLLIN, .revents = 0 } };
+        = {{.fd = stdoutFd, .events = POLLIN, .revents = 0}, {.fd = stderrFd, .events = POLLIN, .revents = 0}};
 
     Array<UInt8, 4096> chunk;
     Int32 openFDs = (stdoutFd >= 0 ? 1 : 0) + (stderrFd >= 0 ? 1 : 0);

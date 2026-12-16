@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -63,7 +63,7 @@ struct EpollPipeReader final: public PipeReader {
             return Err(Error::OSError());
         }
 
-        struct epoll_event event{ };
+        struct epoll_event event{};
         event.events = EPOLLIN | EPOLLRDHUP | EPOLLERR | EPOLLHUP;
         event.data.fd = fd;
 
@@ -80,7 +80,7 @@ struct EpollPipeReader final: public PipeReader {
             return Err(Error::OSError());
         }
 
-        return { };
+        return {};
     }
 
     [[nodiscard]] auto CaptureAll() const -> violet::io::Result<Vec<UInt8>> override
@@ -93,7 +93,7 @@ struct EpollPipeReader final: public PipeReader {
 
         Array<UInt8, 4096> chunk;
         while (true) {
-            struct epoll_event event{ };
+            struct epoll_event event{};
             Int32 bytes = ::epoll_wait(this->n_epollFD, &event, 1, /*__timeout=*/-1);
             if (bytes < 0) {
                 if (errno == EINTR) {

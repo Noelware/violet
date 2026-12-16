@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -25,8 +25,15 @@
 #include <violet/SourceLocation.h>
 #include <violet/Violet.h>
 
+// ~> Bazel:   --@violet//violet/buildsystem/bazel/flags:backwards_stl=optional
+// ~> CMake:   -DVIOLET_BACKWARDS_STL_OPTIONAL=ON
+// ~> Meson:   -Dviolet_backwards_stl_optional=true
+// ~> Foreign: -DVIOLET_FEATURE_BACKWARDS_STL_OPTIONAL=1 in `$CC` / `$CXX`
+// --------------------------------------------------------------------------------
+// This allows `violet::Result` to be fully compatible with `std:optional` (C++17),
+// atleast with `violet::Result` <-> `std::expected` but not be API compatible.
 #ifndef VIOLET_FEATURE_BACKWARDS_STL_OPTIONAL
-#define VIOLET_FEATURE_BACKWARDS_STL_OPTIONAL 1
+#define VIOLET_FEATURE_BACKWARDS_STL_OPTIONAL 0
 #endif
 
 #include <functional>
@@ -180,6 +187,31 @@ struct storage {
             this->n_engaged = false;
         }
     }
+
+    /// Stores `value`, assigning over the current value when one is engaged.
+    ///
+    /// Unlike [`Construct`], this is safe when `value` aliases the stored value
+    /// (`opt = *opt`): the old value is never destroyed before `value` is read.
+    template<typename U>
+    constexpr void Assign(U&& value) noexcept(std::is_nothrow_constructible_v<T, U&&>
+        && std::is_nothrow_move_constructible_v<T>
+        && (!std::is_assignable_v<T&, U&&> || std::is_nothrow_assignable_v<T&, U&&>))
+    {
+        if (!this->n_engaged) {
+            this->Construct(VIOLET_FWD(U, value));
+            return;
+        }
+
+        if constexpr (std::is_assignable_v<T&, U&&>) {
+            this->Data = VIOLET_FWD(U, value);
+        } else {
+            // Not assignable (e.g. const members): build the new value first, so
+            // destroying the old one can't invalidate `value`.
+            T replacement(VIOLET_FWD(U, value));
+            this->Disengage();
+            this->Construct(VIOLET_MOVE(replacement));
+        }
+    }
 };
 
 template<typename T>
@@ -221,7 +253,7 @@ struct VIOLET_API NOELDOC_SINCE("26.11") nothing_t final {
 
 /// Marker for representing a empty `Optional<T>`.
 NOELDOC_SINCE("26.02")
-static inline constexpr nothing_t Nothing{nothing_t::secret{}, nothing_t::secret{}};
+inline constexpr nothing_t Nothing{nothing_t::secret{}, nothing_t::secret{}};
 
 /// Type trait that detects whether a type `T` is a `Optional<...>` or `std::optional<...>`.
 ///
@@ -251,7 +283,7 @@ struct NOELDOC_SINCE("26.02.03") is_optional<std::optional<T>>: std::true_type {
 
 template<typename T>
 NOELDOC_SINCE("26.02.03")
-[[maybe_unused]] static constexpr bool is_optional_v = is_optional<T>::value;
+inline constexpr bool is_optional_v = is_optional<T>::value;
 
 /// Type trait to extract the inner type from an [`Optional`] or [`std::optional`].
 ///
@@ -260,11 +292,11 @@ NOELDOC_SINCE("26.02.03")
 ///
 /// @tparam T The type from which to extract an inner value type.
 template<class T>
-struct VIOLET_API NOELDOC_SINCE("26.03.05") optional_type;
+struct NOELDOC_SINCE("26.03.05") optional_type;
 
 /// Specialization of [`optional_type`] for [`violet::Optional`].
 template<class U>
-struct VIOLET_API NOELDOC_SINCE("26.03.05") optional_type<Optional<U>> {
+struct NOELDOC_SINCE("26.03.05") optional_type<Optional<U>> {
     /// Extracted inner type from [`violet::Optional`]
     using type = U;
 };
@@ -275,7 +307,7 @@ struct VIOLET_API NOELDOC_SINCE("26.03.05") optional_type<Optional<U>> {
 /// ## Remarks
 /// As of 26.11, this is now guarded by the `BACKWARDS_STL_OPTIONAL` feature.
 template<class U>
-struct VIOLET_API NOELDOC_SINCE("26.03.05") optional_type<std::optional<U>> {
+struct NOELDOC_SINCE("26.03.05") optional_type<std::optional<U>> {
     /// Extracted inner type from [`violet::Optional`]
     using type = U;
 };
@@ -331,7 +363,7 @@ template<typename T>
 struct NOELDOC_SINCE("26.02") Some final {
     static_assert(std::is_object_v<T>, "`Some<T>` requires `T` to be a object type");
     static_assert(!std::is_void_v<T>, "`Some<void>` is ill-formed");
-    static_assert(!std::is_array_v<T>, "`Some<T>` must wrap an array type");
+    static_assert(!std::is_array_v<T>, "`Some<T>` must not wrap an array type");
     static_assert(std::is_destructible_v<T>, "`Some<T>` requires `T` to be destructible");
     static_assert(std::is_move_constructible_v<T> || std::is_copy_constructible_v<T>,
         "`Some<T>` requires `T` to be movable or copyable");
@@ -387,7 +419,7 @@ struct NOELDOC_SINCE("26.02") Some final {
     /// @param value The value to copy into the wrapper.
     NOELDOC_SINCE("26.05.02")
     constexpr VIOLET_EXPLICIT Some(const T& value) noexcept(std::is_nothrow_copy_constructible_v<T>)
-        requires std::copyable<T>
+        requires std::copy_constructible<T>
         : n_value(value)
     {
     }
@@ -401,7 +433,7 @@ struct NOELDOC_SINCE("26.02") Some final {
     /// @param value The value to move into the wrapper.
     NOELDOC_SINCE("26.05.02")
     constexpr VIOLET_EXPLICIT Some(T&& value) noexcept(std::is_nothrow_move_constructible_v<T>)
-        requires std::movable<T>
+        requires std::move_constructible<T>
         : n_value(VIOLET_MOVE(value))
     {
     }
@@ -430,7 +462,7 @@ struct NOELDOC_SINCE("26.02") Some final {
     /// Converts into an engaged [`Optional<T>`] that holds a copy of the wrapped value.
     /// @return An `Optional<T>` holding a copy of the value.
     NOELDOC_SINCE("26.11")
-    constexpr VIOLET_IMPLICIT operator Optional<T>() const& noexcept
+    constexpr VIOLET_IMPLICIT operator Optional<T>() const& noexcept(std::is_nothrow_copy_constructible_v<T>)
     {
         return Optional<T>(std::in_place, this->n_value);
     }
@@ -438,7 +470,7 @@ struct NOELDOC_SINCE("26.02") Some final {
     /// Converts into an engaged [`Optional<T>`] by moving the wrapped value into it.
     /// @return An `Optional<T>` holding the moved value.
     NOELDOC_SINCE("26.05.02")
-    constexpr VIOLET_IMPLICIT operator Optional<T>() && noexcept
+    constexpr VIOLET_IMPLICIT operator Optional<T>() && noexcept(std::is_nothrow_move_constructible_v<T>)
     {
         return Optional<T>(std::in_place, VIOLET_MOVE(this->n_value));
     }
@@ -452,7 +484,7 @@ struct NOELDOC_SINCE("26.02") Some final {
     ///
     /// @return A `std::optional<T>` holding a copy of the value.
     NOELDOC_SINCE("26.11")
-    constexpr VIOLET_IMPLICIT operator std::optional<T>() const& noexcept
+    constexpr VIOLET_IMPLICIT operator std::optional<T>() const& noexcept(std::is_nothrow_copy_constructible_v<T>)
     {
         return std::optional<T>(std::in_place, this->n_value);
     }
@@ -465,7 +497,7 @@ struct NOELDOC_SINCE("26.02") Some final {
     ///
     /// @return A `std::optional<T>` holding the moved value.
     NOELDOC_SINCE("26.05.02")
-    constexpr VIOLET_IMPLICIT operator std::optional<T>() && noexcept
+    constexpr VIOLET_IMPLICIT operator std::optional<T>() && noexcept(std::is_nothrow_move_constructible_v<T>)
     {
         return std::optional<T>(std::in_place, VIOLET_MOVE(this->n_value));
     }
@@ -772,9 +804,11 @@ public:
     template<typename U>
         requires(!kIsReference && std::convertible_to<const U&, T>)
     NOELDOC_SINCE("26.11")
-    constexpr auto operator=(const Some<U>& other) noexcept(std::is_nothrow_constructible_v<T, const U&>) -> Optional&
+    constexpr auto operator=(const Some<U>& other) noexcept(std::is_nothrow_constructible_v<T, const U&>
+        && std::is_nothrow_move_constructible_v<T>
+        && (!std::is_assignable_v<T&, const U&> || std::is_nothrow_assignable_v<T&, const U&>)) -> Optional&
     {
-        this->Construct(other.n_value);
+        this->Assign(other.n_value);
         return *this;
     }
 
@@ -783,9 +817,11 @@ public:
     template<typename U>
         requires(!kIsReference && std::convertible_to<U &&, T>)
     NOELDOC_SINCE("26.11")
-    constexpr auto operator=(Some<U>&& other) noexcept(std::is_nothrow_constructible_v<T, U&&>) -> Optional&
+    constexpr auto operator=(Some<U>&& other) noexcept(std::is_nothrow_constructible_v<T, U&&>
+        && std::is_nothrow_move_constructible_v<T>
+        && (!std::is_assignable_v<T&, U&&> || std::is_nothrow_assignable_v<T&, U&&>)) -> Optional&
     {
-        this->Construct(VIOLET_MOVE(other.n_value));
+        this->Assign(VIOLET_MOVE(other.n_value));
         return *this;
     }
 
@@ -840,20 +876,23 @@ public:
 
     /// Replaces the held value with a copy of `value`.
     /// @param value the value to copy in
-    constexpr auto operator=(const value_type& value) noexcept(std::is_nothrow_copy_constructible_v<value_type>)
-        -> Optional&
+    constexpr auto operator=(const value_type& value) noexcept(std::is_nothrow_copy_constructible_v<value_type>
+        && std::is_nothrow_move_constructible_v<value_type>
+        && (!std::is_copy_assignable_v<value_type> || std::is_nothrow_copy_assignable_v<value_type>)) -> Optional&
         requires(!kIsReference && std::is_copy_constructible_v<value_type>)
     {
-        this->Construct(value);
+        // `Assign`, not `Construct`: `value` may alias the held value (`opt = *opt`).
+        this->Assign(value);
         return *this;
     }
 
     /// Replaces the held value by moving `value` in.
     /// @param value the value to move in
-    constexpr auto operator=(value_type&& value) noexcept(std::is_nothrow_move_constructible_v<value_type>) -> Optional&
+    constexpr auto operator=(value_type&& value) noexcept(std::is_nothrow_move_constructible_v<value_type>
+        && (!std::is_move_assignable_v<value_type> || std::is_nothrow_move_assignable_v<value_type>)) -> Optional&
         requires(!kIsReference && std::is_move_constructible_v<value_type>)
     {
-        this->Construct(VIOLET_MOVE(value));
+        this->Assign(VIOLET_MOVE(value));
         return *this;
     }
 

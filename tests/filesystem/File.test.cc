@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -41,7 +41,7 @@ TEST_F(FileTest, DefaultConstructIsInvalid)
 
 TEST_F(FileTest, OpenReturnsValidFile)
 {
-    auto file = OpenOptions{ }.Read().Open(Layout->A);
+    auto file = OpenOptions{}.Read().Open(Layout->A);
     ASSERT_TRUE(file) << "failed to open file [" << Layout->A << "]: " << file.Error();
     EXPECT_TRUE(file->Valid());
     EXPECT_NE(file->Descriptor(), -1);
@@ -49,7 +49,7 @@ TEST_F(FileTest, OpenReturnsValidFile)
 
 TEST_F(FileTest, CloseInvalidatesTheHandle)
 {
-    auto opened = OpenOptions{ }.Read().Open(Layout->A);
+    auto opened = OpenOptions{}.Read().Open(Layout->A);
     ASSERT_TRUE(opened) << "failed to open file [" << Layout->A << "]: " << opened.Error();
 
     auto& file = opened.Value();
@@ -62,7 +62,7 @@ TEST_F(FileTest, CloseInvalidatesTheHandle)
 
 TEST_F(FileTest, CloseIsIdempotent)
 {
-    auto opened = OpenOptions{ }.Read().Open(Layout->A);
+    auto opened = OpenOptions{}.Read().Open(Layout->A);
     ASSERT_TRUE(opened) << "failed to open file [" << Layout->A << "]: " << opened.Error();
     ASSERT_TRUE(opened->Close()) << "failed to close file";
 
@@ -73,7 +73,7 @@ TEST_F(FileTest, CloseIsIdempotent)
 
 TEST_F(FileTest, MoveTransfersOwnership)
 {
-    auto opened = OpenOptions{ }.Read().Open(Layout->A);
+    auto opened = OpenOptions{}.Read().Open(Layout->A);
     ASSERT_TRUE(opened) << "failed to open file [" << Layout->A << "]: " << opened.Error();
 
     auto& source = opened.Value();
@@ -88,10 +88,10 @@ TEST_F(FileTest, MoveTransfersOwnership)
 
 TEST_F(FileTest, OpenWithReadReadsContent)
 {
-    auto opened = OpenOptions{ }.Read().Open(Layout->A);
+    auto opened = OpenOptions{}.Read().Open(Layout->A);
     ASSERT_TRUE(opened) << "failed to open file [" << Layout->A << "]: " << opened.Error();
 
-    Array<UInt8, 5> buf{ };
+    Array<UInt8, 5> buf{};
     auto bytes = opened->Read(buf);
     ASSERT_TRUE(bytes) << "failed to read file: " << bytes.Error();
     EXPECT_EQ(*bytes, buf.size());
@@ -100,15 +100,15 @@ TEST_F(FileTest, OpenWithReadReadsContent)
 
 TEST_F(FileTest, OpenWriteOnlyAllowsWritesButNotReads)
 {
-    auto opened = OpenOptions{ }.Write().Open(Layout->A);
+    auto opened = OpenOptions{}.Write().Open(Layout->A);
     ASSERT_TRUE(opened) << opened.Error();
 
-    Array<UInt8, 3> payload({ 'r', 'e', 'd' });
+    Array<UInt8, 3> payload({'r', 'e', 'd'});
     auto wrote = opened->Write(payload);
     ASSERT_TRUE(wrote) << wrote.Error();
     EXPECT_EQ(wrote.Value(), payload.size());
 
-    Array<UInt8, 8> scratch{ };
+    Array<UInt8, 8> scratch{};
     auto reread = opened->Read(scratch);
     EXPECT_FALSE(reread) << "reading from a write-only fd must surface EBADF";
 }
@@ -117,15 +117,15 @@ TEST_F(FileTest, CreateNewWritesFreshFile)
 {
     const Path fresh = Layout->Root.Path().Join("fresh.bin");
     {
-        auto opened = OpenOptions{ }.CreateNew().Write().Open(fresh);
+        auto opened = OpenOptions{}.CreateNew().Write().Open(fresh);
         ASSERT_TRUE(opened) << opened.Error();
 
-        Array<UInt8, 4> bytes({ 0xDE, 0xAD, 0xBE, 0xEF });
+        Array<UInt8, 4> bytes({0xDE, 0xAD, 0xBE, 0xEF});
         ASSERT_TRUE(opened->Write(bytes));
         ASSERT_TRUE(opened->Flush());
     }
 
-    auto reopened = OpenOptions{ }.Read().Open(fresh);
+    auto reopened = OpenOptions{}.Read().Open(fresh);
     ASSERT_TRUE(reopened);
 
     auto bytes = io::ReadToBytes(*reopened);
@@ -137,7 +137,7 @@ TEST_F(FileTest, CreateNewWritesFreshFile)
 
 TEST_F(FileTest, TruncateClearsExistingContent)
 {
-    auto opened = OpenOptions{ }.Write().Truncate().Open(Layout->A);
+    auto opened = OpenOptions{}.Write().Truncate().Open(Layout->A);
     ASSERT_TRUE(opened) << "failed to open file [" << Layout->A << "]: " << opened.Error();
     ASSERT_TRUE(opened->Close());
 
@@ -148,15 +148,15 @@ TEST_F(FileTest, TruncateClearsExistingContent)
 
 TEST_F(FileTest, AppendWritesAtEnd)
 {
-    auto opened = OpenOptions{ }.Write().Append().Open(Layout->A);
+    auto opened = OpenOptions{}.Write().Append().Open(Layout->A);
     ASSERT_TRUE(opened) << opened.Error();
 
-    Array<UInt8, 6> suffix({ ' ', 'w', 'o', 'r', 'l', 'd' });
+    Array<UInt8, 6> suffix({' ', 'w', 'o', 'r', 'l', 'd'});
     ASSERT_TRUE(opened->Write(suffix));
     ASSERT_TRUE(opened->Flush());
     ASSERT_TRUE(opened->Close());
 
-    auto reopened = OpenOptions{ }.Read().Open(Layout->A);
+    auto reopened = OpenOptions{}.Read().Open(Layout->A);
     ASSERT_TRUE(reopened);
 
     auto bytes = io::ReadToBytes(*reopened);
@@ -167,7 +167,7 @@ TEST_F(FileTest, AppendWritesAtEnd)
 
 TEST_F(FileTest, CloneProducesAnIndependentDescriptor)
 {
-    auto opened = OpenOptions{ }.Read().Open(Layout->A);
+    auto opened = OpenOptions{}.Read().Open(Layout->A);
     ASSERT_TRUE(opened) << "failed to open file [" << Layout->A << "]: " << opened.Error();
 
     auto cloned = opened->Clone(false);
@@ -180,7 +180,7 @@ TEST_F(FileTest, CloneProducesAnIndependentDescriptor)
     ASSERT_TRUE(opened->Close());
     EXPECT_TRUE(cloned->Valid());
 
-    Array<UInt8, 5> buf{ };
+    Array<UInt8, 5> buf{};
     auto bytes = cloned->Read(buf);
     ASSERT_TRUE(bytes) << bytes.Error();
     EXPECT_EQ(*bytes, buf.size());
@@ -188,7 +188,7 @@ TEST_F(FileTest, CloneProducesAnIndependentDescriptor)
 
 TEST_F(FileTest, MetadataMatchesPathBasedQuery)
 {
-    auto opened = OpenOptions{ }.Read().Open(Layout->A);
+    auto opened = OpenOptions{}.Read().Open(Layout->A);
     ASSERT_TRUE(opened) << "failed to open file [" << Layout->A << "]: " << opened.Error();
 
     auto viaFile = opened->Metadata();

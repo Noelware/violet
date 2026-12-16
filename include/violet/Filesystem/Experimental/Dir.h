@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -37,7 +37,7 @@ struct WalkDirs;
 struct Dirs;
 } // namespace violet::filesystem
 
-namespace violet::filesystem::experimental {
+namespace violet::fs::experimental {
 
 /// A handle to a open directory.
 ///
@@ -50,12 +50,12 @@ namespace violet::filesystem::experimental {
 /// #include <violet/Filesystem/Experimental/Dir.h>
 /// #include <violet/IO/Read.h>
 ///
-/// using namespace violet::filesystem::experimental;
+/// using namespace violet::fs::experimental;
 /// using namespace violet::io;
 ///
-/// Dir dir = VIOLET_TRY(Dir::Open("foo"));
-/// auto file = VIOLET_TRY(dir.OpenFile("bar.txt"));
-/// auto contents = VIOLET_TRY(ReadToString(file));
+/// VIOLET_TRY(Dir dir, Dir::Open("foo"));
+/// VIOLET_TRY(auto file, dir.OpenFile("bar.txt"));
+/// VIOLET_TRY(auto contents, ReadToString(file));
 /// assert(contents == "Hello, world!");
 /// ```
 struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.07") Dir final {
@@ -97,8 +97,8 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.07") Dir final {
     ///
     /// ## Example
     /// ```cpp
-    /// auto dir = VIOLET_TRY(Dir::Open("/var/lib/eous"));
-    /// auto config = VIOLET_TRY(dir.OpenFile("config.toml")); // resolved relative to /var/lib/eous
+    /// VIOLET_TRY(auto dir, Dir::Open("/var/lib/eous"));
+    /// VIOLET_TRY(auto config, dir.OpenFile("config.toml")); // resolved relative to /var/lib/eous
     /// ```
     static auto Open(PathRef path) -> io::Result<Dir>;
 
@@ -107,7 +107,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.07") Dir final {
     /// @param path the file path, taken relative to this directory.
     /// @param opts options when opening the file
     /// @returns a `File` handle, or an `io::Error` on failure.
-    [[nodiscard]] auto OpenFile(PathRef path, OpenOptions opts = { }) const -> io::Result<File>;
+    [[nodiscard]] auto OpenFile(PathRef path, OpenOptions opts = {}) const -> io::Result<File>;
 
     /// Returns the raw file descriptor backing this handle, without transferring ownership.
     ///
@@ -124,14 +124,14 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.07") Dir final {
     /// Yields each entry once and does not descend into subdirectories; use [`Dir::Walk`] for a recursive traversal.
     ///
     /// @returns a `Dirs` iterator, or an `io::Error` if the directory could not be read.
-    [[nodiscard]] auto Iter(Path display = { }) const -> io::Result<Dirs>;
+    [[nodiscard]] auto Iter(Path display = {}) const -> io::Result<Dirs>;
 
     /// Returns an iterator that recursively walks this directory tree.
     ///
     /// Unlike `Iter`, which yields only the immediate entries, `Walk` descends into subdirectories.
     ///
     /// @returns a `WalkDirs` iterator, or an `io::Error` if the walk could not be started.
-    [[nodiscard]] auto Walk(Path display = { }) const -> io::Result<WalkDirs>;
+    [[nodiscard]] auto Walk(Path display = {}) const -> io::Result<WalkDirs>;
 
     /// Returns **true** if the directory's file descriptor is open and alive.
     [[nodiscard]] auto Alive() const -> bool;
@@ -154,7 +154,7 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.07") Dir final {
     ///
     /// ## Example
     /// ```cpp
-    /// auto dir = VIOLET_TRY(Dir::Open("/var/lib/eous"));
+    /// VIOLET_TRY(auto dir, Dir::Open("/var/lib/eous"));
     /// auto fd = VIOLET_MOVE(dir).Release();
     /// // `dir` is now empty and will not close anything; `fd` owns the descriptor.
     /// ```
@@ -167,4 +167,4 @@ private:
     io::FileDescriptor n_fd;
 };
 
-} // namespace violet::filesystem::experimental
+} // namespace violet::fs::experimental

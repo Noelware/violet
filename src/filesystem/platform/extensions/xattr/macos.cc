@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -58,7 +58,7 @@ auto violet::filesystem::xattr::Set(value_type fd, Str key, Span<const UInt8> va
         return Err(io::Error::OSError());
     }
 
-    return { };
+    return {};
 }
 
 auto violet::filesystem::xattr::Remove(value_type fd, Str key) noexcept -> io::Result<void>
@@ -67,7 +67,7 @@ auto violet::filesystem::xattr::Remove(value_type fd, Str key) noexcept -> io::R
         return Err(io::Error::OSError());
     }
 
-    return { };
+    return {};
 }
 
 auto violet::filesystem::xattr::List(value_type) noexcept -> io::Result<Iter>

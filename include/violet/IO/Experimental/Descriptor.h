@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -51,43 +51,59 @@ NOELDOC_EXPERIMENTAL_SINCE("26.11")
 inline const RawFd kInvalidRawFd = nullptr;
 #endif
 
-namespace fd_internal {
+namespace NOELDOC_HIDE fd_internal {
 
-VIOLET_API auto isFdValid(RawFd fd) noexcept -> bool;
-VIOLET_API auto read(RawFd fd, Span<UInt8> buf) noexcept -> Result<UInt>;
-VIOLET_API auto write(RawFd fd, Span<const UInt8> buf) noexcept -> Result<UInt>;
-VIOLET_API auto flush(RawFd fd) noexcept -> Result<void>;
-VIOLET_API auto close(RawFd fd) noexcept -> Result<void>;
-VIOLET_API auto toString(RawFd fd) noexcept -> String;
+VIOLET_API
+auto isFdValid(RawFd fd) noexcept -> bool;
+
+VIOLET_API
+auto read(RawFd fd, Span<UInt8> buf) noexcept -> Result<UInt>;
+
+VIOLET_API
+auto write(RawFd fd, Span<const UInt8> buf) noexcept -> Result<UInt>;
+
+VIOLET_API
+auto flush(RawFd fd) noexcept -> Result<void>;
+
+VIOLET_API
+auto close(RawFd fd) noexcept -> Result<void>;
+
+VIOLET_API
+auto toString(RawFd fd) noexcept -> String;
 
 template<typename Self>
 struct Ops {
     /// Returns **true** if this descriptor points to a valid descriptor.
-    [[nodiscard]] auto Valid() const noexcept -> bool
+    [[nodiscard]]
+    auto Valid() const noexcept -> bool
     {
         return isFdValid(this->asRawFd());
     }
 
     NOELDOC_SEE("violet::io::Readable")
-    [[nodiscard]] auto Read(Span<UInt8> buf) const noexcept -> Result<UInt>
+    [[nodiscard]]
+    auto Read(Span<UInt8> buf) const noexcept -> Result<UInt>
     {
         return read(this->asRawFd(), buf);
     }
 
     NOELDOC_SEE("violet::io::Writable")
-    [[nodiscard]] auto Write(Span<const UInt8> buf) const noexcept -> Result<UInt>
+    [[nodiscard]]
+    auto Write(Span<const UInt8> buf) const noexcept -> Result<UInt>
     {
         return write(this->asRawFd(), buf);
     }
 
     NOELDOC_SEE("violet::io::Writable")
-    [[nodiscard]] auto Flush() const noexcept -> Result<void>
+    [[nodiscard]]
+    auto Flush() const noexcept -> Result<void>
     {
         return flush(this->asRawFd());
     }
 
     /// Returns a text representation of this descriptor.
-    [[nodiscard]] auto ToString() const noexcept -> String
+    [[nodiscard]]
+    auto ToString() const noexcept -> String
     {
         return toString(this->asRawFd());
     }
@@ -118,13 +134,14 @@ struct Ops {
     }
 
 private:
-    [[nodiscard]] auto asRawFd() const noexcept -> RawFd
+    [[nodiscard]]
+    auto asRawFd() const noexcept -> RawFd
     {
         return static_cast<const Self&>(*this).Get();
     }
 };
 
-} // namespace fd_internal
+} // namespace NOELDOC_HIDE fd_internal
 
 /// A zero-cost, tiny abstraction around OS-related file descriptors that owns
 /// the handle and closes it on destruction.
@@ -231,7 +248,10 @@ struct VIOLET_API NOELDOC_EXPERIMENTAL_SINCE("26.11") Descriptor final: public f
 
     /// Relinquishes ownership without closing, returning the raw handle. The
     /// caller becomes responsible for it.
-    auto IntoRawFd() noexcept -> value_type
+    ///
+    /// As of **current**, this is only performed on rvalues only.
+    [[nodiscard("the returned fd must be closed")]]
+    auto IntoRawFd() && noexcept -> value_type
     {
         return std::exchange(this->n_fd, kInvalidRawFd);
     }
@@ -274,21 +294,6 @@ template<typename T>
 concept AsFd = requires(const T& value) {
     { value.Borrow() } noexcept -> std::same_as<Descriptor::Borrowed>;
 };
-
-// static_assert(Readable<violet::io::experimental::Descriptor>,
-//     "`violet::io::experimental::Descriptor` doesn't conform to the `violet::io::Readable` concept");
-
-// static_assert(Writable<violet::io::experimental::Descriptor>,
-//     "`violet::io::experimental::Descriptor` doesn't conform to the `violet::io::Writable` concept");
-
-// static_assert(AsFd<violet::io::experimental::Descriptor>,
-//     "`violet::io::experimental::Descriptor` doesn't conform to the `violet::io::experimental::AsFd` concept");
-
-// static_assert(Readable<violet::io::experimental::Descriptor::Borrowed>,
-//     "`violet::io::experimental::Descriptor::Borrowed` doesn't conform to the `violet::io::Readable` concept");
-
-// static_assert(Writable<violet::io::experimental::Descriptor::Borrowed>,
-//     "`violet::io::experimental::Descriptor::Borrowed` doesn't conform to the `violet::io::Writable` concept");
 
 static_assert(AsFd<violet::io::experimental::Descriptor::Borrowed>,
     "`violet::io::experimental::Descriptor::Borrowed` doesn't conform to the `violet::io::experimental::AsFd` concept");

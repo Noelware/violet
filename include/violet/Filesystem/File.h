@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -27,11 +27,11 @@
 
 namespace violet::filesystem {
 namespace experimental {
-    struct Dir;
+struct Dir;
 }
 
 namespace xattr {
-    struct Iter;
+struct Iter;
 }
 
 struct PathRef;
@@ -218,7 +218,7 @@ struct VIOLET_API NOELDOC_SINCE("26.02") File final {
     /// Opens the file from a path and returns the opened [`File`].
     /// @param path the path to open
     /// @param opts the options to open this file
-    VIOLET_API static auto Open(PathRef path, OpenOptions opts = { }) -> io::Result<File>;
+    VIOLET_API static auto Open(PathRef path, OpenOptions opts = {}) -> io::Result<File>;
 
     /// Returns the raw file descriptor that this file points to.
     [[nodiscard]] VIOLET_API auto Descriptor() const noexcept -> io::FileDescriptor::value_type;

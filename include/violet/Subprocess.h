@@ -1,5 +1,5 @@
 // 🌺💜 Violet: Extended C++ standard library
-// Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+// Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -43,20 +43,20 @@ struct Child;
 
 #if VIOLET_PLATFORM(UNIX)
 namespace ext {
-    struct PreExecFun;
+struct PreExecFun;
 
-    void UID(Command&, uid_t);
-    void GID(Command&, gid_t);
-    void Groups(Command&, std::initializer_list<gid_t>);
-    void Groups(Command&, Span<gid_t>);
-    void PreExec(Command& command, ext::PreExecFun exec);
+void UID(Command&, uid_t);
+void GID(Command&, gid_t);
+void Groups(Command&, std::initializer_list<gid_t>);
+void Groups(Command&, Span<gid_t>);
+void PreExec(Command& command, ext::PreExecFun exec);
 } // namespace ext
 
 namespace detail {
-    auto SpawnAsForkExec(Command&) -> violet::io::Result<Child>;
+auto SpawnAsForkExec(Command&) -> violet::io::Result<Child>;
 
 #if VIOLET_PLATFORM(APPLE_MACOS)
-    auto SpawnWithPosix(Command&) -> violet::io::Result<Child>;
+auto SpawnWithPosix(Command&) -> violet::io::Result<Child>;
 #endif
 } // namespace detail
 #endif

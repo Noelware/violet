@@ -1,5 +1,5 @@
 # 🌺💜 Violet: Extended C++ standard library
-# Copyright (c) 2025-2026 Noelware, LLC. <team@noelware.org>, et al.
+# Copyright (c) 2025-2027 Noelware, LLC. <team@noelware.org>, et al.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -63,10 +63,6 @@ violet_cc_library(
         "//conditions:default": ["//src/experimental:Mutex.std.cc"],
     }),
     hdrs = ["//include/violet/Experimental:Mutex.h"],
-    defines = select({
-        "//buildsystem/bazel/flags:abseil_enabled": ["VIOLET_FEATURE_ABSEIL"],
-        "//conditions:default": [],
-    }),
     deps = [
         "//violet",
         "//violet/experimental/time:duration",
