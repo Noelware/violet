@@ -54,37 +54,6 @@ def GitHubRequest(url: str, method: str = "GET", data = None):
     with urlopen(req) as resp:
         return json.load(resp)
 
-def MesonHotpatch(f: StringIO, tag: str):
-    mapping = {
-        "violet": "violet_dep",
-        "violet_experimental": "violet_experimental_dep",
-        "violet_io": "violet_io_dep",
-        "violet_filesystem": "violet_filesystem_dep",
-        "violet_experimental_threading": "violet_experimental_threading_dep",
-        "violet_io_experimental": "violet_io_experimental_dep",
-        "violet_terminal": "violet_terminal_dep",
-        "violet_anyhow": "violet_anyhow_dep"
-    }
-
-    with open("%s/mesondist.tgz" % wd, "rb") as fd:
-        source_hash = hashlib.sha256(fd.read()).hexdigest()
-
-    f.write('## Meson\n')
-    f.write('> **subprojects/violet.wrap**:\n')
-    f.write('```ini\n')
-    f.write('[wrap-file]\n')
-    f.write('directory = violet-%s\n' % tag)
-    f.write('source_url = https://github.com/%s/releases/download/%s/mesondist.tgz\n' % (REPOSITORY, tag))
-    f.write('source_filename = mesondist.tgz\n')
-    f.write('source_hash = %s\n' % source_hash)
-    f.write('lead_directory_missing = true\n\n')
-    f.write('[provide]\n')
-
-    for name, dep in mapping.items():
-        f.write('%s = %s\n' % (name, dep))
-
-    f.write('```\n\n')
-
 def BazelHotpatch(f: StringIO, tag: str):
     with open("%s/bazeldist.tgz" % wd, "rb") as fd:
         digest = hashlib.sha256(fd.read()).digest()
@@ -120,8 +89,9 @@ def Main():
     f.write('\n')
 
     BazelHotpatch(f, tag)
-    MesonHotpatch(f, tag)
 
+    f.write('## Meson\n')
+    f.write('As of this release, Meson distribution is not  available~\n\n')
     f.write('## CMake\n')
     f.write('As of this release, CMake distribution is not available~\n\n')
     f.write('## GN\n')

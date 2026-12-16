@@ -389,6 +389,10 @@ concept invocable_with_value = (std::is_void_v<self_value_t<Self>> && std::invoc
     || (!std::is_void_v<self_value_t<Self>>
         && requires(Fun&& fun, Self&& self) { std::invoke(VIOLET_FWD(Fun, fun), VIOLET_FWD(Self, self).Value()); });
 
+template<typename T, typename U>
+concept values_equality_comparable = !std::is_void_v<T> && !std::is_void_v<U>
+    && std::equality_comparable_with<const T&, const std::remove_reference_t<U>&>;
+
 template<typename Fun, typename Self>
     requires invocable_with_value<Fun, Self>
 constexpr auto InvokeWithValue(Fun&& fun, Self&& self) -> decltype(auto)
@@ -2287,9 +2291,7 @@ public:
     /// Returns **true** if both hold a value and the values compare equal, or both hold an error
     /// and the errors compare equal.
     template<typename U, typename F>
-        requires(((kIsVoid && std::is_void_v<U>)
-                     || (!kIsVoid && !std::is_void_v<U>
-                         && std::equality_comparable_with<const value_type&, const std::remove_reference_t<U>&>))
+        requires(((kIsVoid && std::is_void_v<U>) || result_internal::values_equality_comparable<value_type, U>)
             && std::equality_comparable_with<const E&, const F&>)
     [[nodiscard]]
     constexpr friend auto operator==(const Result& lhs, const Result<U, F>& rhs) -> bool
@@ -2316,7 +2318,7 @@ public:
     /// EXPECT_EQ(ParsePort("8080"), violet::Ok(8080));
     /// ```
     template<typename U>
-        requires(!kIsVoid && std::equality_comparable_with<const value_type&, const U&>)
+        requires result_internal::values_equality_comparable<value_type, U>
     [[nodiscard]]
     constexpr friend auto operator==(const Result& lhs, const violet::Ok<U>& rhs) -> bool
     {
