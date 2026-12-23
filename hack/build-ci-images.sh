@@ -32,7 +32,7 @@ declare -A gccimages
 gccimages["gcc-16"]="sha256:b560ecf8f694944afa8137ba7462a73f75bb799880535fcd7e0dfc890ba8b27a"
 
 # renovate: ref=gcc:15.3-trixie
-gccimages["gcc-15"]="sha256:169ad652c36ea40af75d6a66682f527dbf0ad02982295d0a8c76f2ee803efeae"
+gccimages["gcc-15"]="sha256:3a120d6c620cdd4d7d7a1e431383f78b33ceba3750b181343309219504f12bab"
 
 # renovate: ref=gcc:14.4-trixie
 gccimages["gcc-14"]="sha256:6afe6f6b109bb84ff37dd4dc3ceee69cb617a2a99083cafff96d1efd62fb0b6d"
