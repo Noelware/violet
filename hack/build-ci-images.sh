@@ -29,7 +29,7 @@ set -eu pipefail
 declare -A gccimages
 
 # renovate: ref=gcc:16.2-trixie
-gccimages["gcc-16"]="sha256:b560ecf8f694944afa8137ba7462a73f75bb799880535fcd7e0dfc890ba8b27a"
+gccimages["gcc-16"]="sha256:5738433af0b366a8cd0108c4e009c92c252d10c1123ac5383fd63133a670d1cf"
 
 # renovate: ref=gcc:15.3-trixie
 gccimages["gcc-15"]="sha256:169ad652c36ea40af75d6a66682f527dbf0ad02982295d0a8c76f2ee803efeae"
